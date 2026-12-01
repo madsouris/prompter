@@ -1,0 +1,111 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const FAKE_SPEECH = () => {
+  class FakeRecognition {
+    continuous = true
+    interimResults = true
+    lang = 'en-US'
+    maxAlternatives = 1
+    onstart: ((event: Event) => void) | null = null
+    onend: ((event: Event) => void) | null = null
+    onerror: ((event: Event) => void) | null = null
+    onresult: ((event: unknown) => void) | null = null
+    onaudiostart: ((event: Event) => void) | null = null
+    onaudioend: ((event: Event) => void) | null = null
+
+    start() {
+      ;(window as Window & { __speech?: FakeRecognition }).__speech = this
+      window.setTimeout(() => this.onstart?.(new Event('start')), 20)
+    }
+
+    stop() {
+      window.setTimeout(() => this.onend?.(new Event('end')), 10)
+    }
+
+    abort() {}
+  }
+
+  const speechWindow = window as Window & {
+    SpeechRecognition?: typeof FakeRecognition
+    webkitSpeechRecognition?: typeof FakeRecognition
+    __emitSpeech?: (text: string) => void
+  }
+
+  speechWindow.SpeechRecognition = FakeRecognition
+  speechWindow.webkitSpeechRecognition = FakeRecognition
+
+  speechWindow.__emitSpeech = (text: string) => {
+    const recognition = speechWindow.__speech
+    if (!recognition?.onresult) return
+    const results = {
+      0: { 0: { transcript: text, confidence: 1 }, isFinal: false, length: 1 },
+      length: 1,
+    }
+    recognition.onresult({ resultIndex: 0, results })
+  }
+}
+
+async function prepare(page: Page) {
+  await page.addInitScript(FAKE_SPEECH)
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: /Keep your eyes/i })).toBeVisible()
+}
+
+test('edits a script, switches theme, and shows sentence-aware stats', async ({ page }) => {
+  await prepare(page)
+  const script =
+    'First light. The room is quiet. This is a deliberately long sentence, with clauses, so the prompter can decide where a calm breath belongs.'
+  await page.getByLabel('Script editor').fill(script)
+  await expect(page.locator('.editor-footer')).toContainText('3 sentences')
+  await expect(page.locator('.editor-footer')).toContainText('words')
+
+  await page.getByRole('button', { name: 'Dark theme' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.getByText('Saved locally')).toBeVisible()
+})
+
+test('launches the prompter, follows a mock transcript, and pauses', async ({ page }) => {
+  await prepare(page)
+  await page.getByRole('button', { name: 'Start prompter in full screen' }).click()
+  await expect(page.locator('.prompter')).toBeVisible()
+  await expect(page.locator('.prompter__mic-label')).toContainText('Voice follow')
+
+  await page.waitForTimeout(500)
+  await page.evaluate(() => {
+    ;(window as Window & { __emitSpeech?: (text: string) => void }).__emitSpeech?.('this is prompter a quiet instrument')
+  })
+
+  await expect(page.locator('.prompter__word.is-current')).toHaveText('instrument')
+  const scrollTop = await page.locator('.prompter__scroller').evaluate((element) => element.scrollTop)
+  expect(scrollTop).toBeGreaterThan(0)
+
+  await page.getByRole('button', { name: 'Pause', exact: true }).click()
+  await expect(page.locator('.prompter__top-state')).toContainText('Paused')
+
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.prompter')).toHaveCount(0)
+  await expect(page.getByLabel('Script editor')).toBeVisible()
+})
+
+test('changes typography from the live controls drawer', async ({ page }) => {
+  await prepare(page)
+  await page.getByRole('button', { name: 'Start prompter in full screen' }).click()
+  await page.getByRole('button', { name: 'Open controls' }).click()
+  await expect(page.getByRole('dialog', { name: 'Prompter controls' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Mono' }).click()
+  await expect(page.locator('.prompter__content')).toHaveCSS('font-family', /Spline Sans Mono/)
+
+  await page.getByRole('button', { name: 'Close controls' }).click()
+  await page.getByRole('button', { name: 'Exit prompter' }).click()
+  await expect(page.getByLabel('Script editor')).toBeVisible()
+})
+
+test('keeps the studio usable at a phone width', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await prepare(page)
+  await expect(page.getByLabel('Script editor')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start prompter in full screen' })).toBeVisible()
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow).toBe(0)
+})
