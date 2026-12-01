@@ -15,6 +15,7 @@ export interface PrompterSettings {
   showGuide: boolean
   mirror: boolean
   autoScrollWpm: number
+  autoPace: boolean
   voiceFollow: boolean
 }
 

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent, type RefObject } from 'react'
 import {
+  ArrowDown,
   ClipboardPaste,
   Download,
   FileText,
+  Gauge,
   Info,
   Maximize2,
   Mic,
@@ -54,10 +56,18 @@ export function Studio({
   onLoadSample,
   onImportFile,
 }: StudioProps) {
+  const jumpToScript = () => {
+    const target = document.getElementById('script')
+    if (!target) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+    window.setTimeout(() => editorRef.current?.focus({ preventScroll: true }), reduced ? 0 : 480)
+  }
+
   return (
     <div className="app-shell">
       <Masthead theme={theme} onThemeChange={onThemeChange} speechSupported={speechSupported} />
-      <Hero speechSupported={speechSupported} />
+      <Hero onJump={jumpToScript} />
       <main className="studio-grid">
         <EditorPanel
           text={text}
@@ -96,40 +106,26 @@ export function Studio({
   )
 }
 
-function Hero({ speechSupported }: { speechSupported: boolean }) {
+function Hero({ onJump }: { onJump: () => void }) {
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <div>
-        <div className="hero__kicker">
-          <span className="hero__tally" aria-hidden="true" />
-          <span className="label label--ink">Voice-following teleprompter / {speechSupported ? 'Chrome' : 'auto pace'}</span>
-        </div>
-        <h1 id="hero-title">
-          Keep your eyes
-          <br />
-          <em>on the room.</em>
-        </h1>
+    <section className="hero hero--stacked" aria-labelledby="hero-title">
+      <div className="hero__kicker">
+        <span className="hero__tally" aria-hidden="true" />
+        <span className="label label--ink">A voice-following teleprompter</span>
       </div>
-      <div className="hero__note">
-        <p>
-          For talks, toasts, and one-take wonders. Type or paste your script, let the line
-          breaks do the breathing, and read while the page follows your voice.
-        </p>
-        <dl className="hero__specs">
-          <div>
-            <dt>Storage</dt>
-            <dd>This browser</dd>
-          </div>
-          <div>
-            <dt>Pacing</dt>
-            <dd>Your voice</dd>
-          </div>
-          <div>
-            <dt>Lines</dt>
-            <dd>Sentence-aware</dd>
-          </div>
-        </dl>
-      </div>
+      <h1 id="hero-title">
+        Paste your script.
+        <br />
+        <em>Take the room.</em>
+      </h1>
+      <p className="hero__lede">
+        Type or paste below, choose voice follow or auto pace, then start reading.
+        Prompter keeps the line at eye level while you talk.
+      </p>
+      <button type="button" className="hero__jump" onClick={onJump}>
+        Jump to the script
+        <ArrowDown size={15} strokeWidth={1.7} aria-hidden="true" />
+      </button>
     </section>
   )
 }
@@ -196,7 +192,7 @@ function EditorPanel({
     saveState === 'saving' ? 'Saving locally' : saveState === 'error' ? 'Local save blocked' : 'Saved locally'
 
   return (
-    <section className="panel" aria-labelledby="script-panel-title">
+    <section className="panel" id="script" aria-labelledby="script-panel-title">
       <div className="panel-head">
         <span className="panel-head__index">01</span>
         <h2 className="panel-head__title" id="script-panel-title">Your script</h2>
@@ -304,7 +300,14 @@ interface StagePanelProps {
 }
 
 function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onStart }: StagePanelProps) {
-  const voiceOn = settings.voiceFollow && speechSupported
+  const autoPaceOn = settings.autoPace
+  const voiceOn = autoPaceOn && settings.voiceFollow && speechSupported
+  const paceLabel = !autoPaceOn ? 'Manual' : voiceOn ? 'Voice follow' : 'Auto pace'
+  const launchMeta = !autoPaceOn
+    ? 'Full screen · manual arrows'
+    : voiceOn
+      ? 'Full screen · mic on'
+      : `Full screen · ${settings.autoScrollWpm} wpm`
   const previewSegments = parsed.segments.slice(0, 3)
   const placeholder = [
     'Your first line will land here.',
@@ -335,7 +338,7 @@ function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onSta
           <span className="tally"><span className="tally__lamp" aria-hidden="true" />Ready</span>
           <span className="stage-chrome__take">Take 01</span>
           <div className="stage-chrome__right">
-            <span>{voiceOn ? 'Voice armed' : 'Auto pace'}</span>
+            <span>{paceLabel}</span>
             <span>16:9</span>
           </div>
         </div>
@@ -352,65 +355,84 @@ function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onSta
             {Array.from({ length: 8 }, (_, index) => <i key={index} />)}
           </span>
           <span>{parsed.wordCount.toLocaleString()} words</span>
-          <span className="stage-frame__mode">{voiceOn ? 'Voice follow' : 'Auto scroll'}</span>
+          <span className="stage-frame__mode">{paceLabel}</span>
         </div>
         <span className="stage-progress" aria-hidden="true" />
       </div>
 
       <div className="stage-controls">
-        <div className="launch-block">
-          <div className="launch-row">
-            <div className="voice-block">
-              <button
-                type="button"
-                className="voice-toggle"
-                data-on={voiceOn}
-                role="switch"
-                aria-checked={voiceOn}
-                aria-label="Enable voice follow"
-                disabled={!speechSupported}
-                onClick={() => onSettingsChange({ voiceFollow: !settings.voiceFollow })}
-              >
-                <span className="voice-toggle__icon"><Mic size={14} aria-hidden="true" /></span>
-                <span className="voice-toggle__title">
-                  Voice follow
-                  <span className="voice-toggle__status">
-                    {!speechSupported ? 'Chrome only' : voiceOn ? 'Armed' : 'Off'}
-                  </span>
+        <div className="control-block">
+          <div className="control-heading">
+            <span>Pace</span>
+            <output>{paceLabel}</output>
+          </div>
+          <div className="assist-grid">
+            <button
+              type="button"
+              className="assist-toggle"
+              data-on={autoPaceOn}
+              role="switch"
+              aria-checked={autoPaceOn}
+              aria-label="Enable auto pace"
+              onClick={() => onSettingsChange({ autoPace: !autoPaceOn })}
+            >
+              <span className="assist-toggle__icon"><Gauge size={14} aria-hidden="true" /></span>
+              <span className="assist-toggle__body">
+                <span className="assist-toggle__title">Auto pace</span>
+                <span className="assist-toggle__meta">
+                  {autoPaceOn ? `${settings.autoScrollWpm} wpm · auto scroll` : 'Off · arrows only'}
                 </span>
-                <span className="switch" aria-hidden="true"><span className="switch__thumb" /></span>
-              </button>
-              <p className="voice-toggle__copy">
-                {speechSupported
-                  ? voiceOn
-                    ? 'Mic starts when you take the stage. Silence holds the line.'
-                    : 'Use a steady auto pace instead. You can still pause and nudge.'
-                  : 'This browser has no speech engine. Auto pace works everywhere.'}
-              </p>
-            </div>
+              </span>
+              <span className="switch" aria-hidden="true"><span className="switch__thumb" /></span>
+            </button>
 
             <button
               type="button"
-              className="launch-button"
-              onClick={onStart}
-              disabled={parsed.isEmpty}
-              aria-label="Start prompter in full screen"
+              className="assist-toggle"
+              data-on={voiceOn}
+              role="switch"
+              aria-checked={voiceOn}
+              aria-label="Enable voice follow"
+              disabled={!autoPaceOn || !speechSupported}
+              title={!autoPaceOn ? 'Turn on auto pace to use voice follow' : undefined}
+              onClick={() => onSettingsChange({ voiceFollow: !settings.voiceFollow })}
             >
-              <span className="launch-button__text">
-                <span className="launch-button__title">Start prompter</span>
-                <span className="launch-button__meta">
-                  {voiceOn ? 'Full screen · mic on' : `Full screen · ${settings.autoScrollWpm} wpm`}
+              <span className="assist-toggle__icon"><Mic size={14} aria-hidden="true" /></span>
+              <span className="assist-toggle__body">
+                <span className="assist-toggle__title">Voice follow</span>
+                <span className="assist-toggle__meta">
+                  {!speechSupported
+                    ? 'Chrome only'
+                    : !autoPaceOn
+                      ? 'Needs auto pace'
+                      : voiceOn
+                        ? 'Mic drives the scroll'
+                        : 'Timed fallback'}
                 </span>
               </span>
-              <span className="launch-button__icon"><Maximize2 size={14} strokeWidth={1.7} aria-hidden="true" /></span>
+              <span className="switch" aria-hidden="true"><span className="switch__thumb" /></span>
             </button>
           </div>
 
-          <p className="launch-note">
-            <Info size={11} aria-hidden="true" />
-            {speechSupported
-              ? 'Chrome asks for the microphone once. On-device speech is used when its language pack is installed.'
-              : 'Voice follow needs Chrome or a Chromium browser. Everything else runs here.'}
+          {autoPaceOn ? (
+            <div className="pace-speed">
+              <RangeField
+                label="Auto pace speed"
+                value={settings.autoScrollWpm}
+                min={70}
+                max={240}
+                step={5}
+                display={`${settings.autoScrollWpm} wpm`}
+                onChange={(autoScrollWpm) => onSettingsChange({ autoScrollWpm })}
+              />
+            </div>
+          ) : (
+            <p className="pace-off-note">
+              Auto pace is off. The script holds still; use <kbd>↑</kbd> <kbd>↓</kbd> in the prompter.
+            </p>
+          )}
+          <p className="pace-help">
+            Voice follow takes priority when it is on. Auto pace sets the steady scroll speed when it is not.
           </p>
         </div>
 
@@ -459,6 +481,30 @@ function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onSta
             />
           </div>
           <AlignControl value={settings.textAlign} onChange={(textAlign) => onSettingsChange({ textAlign })} />
+        </div>
+
+        <div className="launch-footer">
+          <button
+            type="button"
+            className="launch-button launch-button--full"
+            onClick={onStart}
+            disabled={parsed.isEmpty}
+            aria-label="Start prompter in full screen"
+          >
+            <span className="launch-button__text">
+              <span className="launch-button__title">Start prompter</span>
+              <span className="launch-button__meta">{launchMeta}</span>
+            </span>
+            <span className="launch-button__icon"><Maximize2 size={14} strokeWidth={1.7} aria-hidden="true" /></span>
+          </button>
+          <p className="launch-note">
+            <Info size={11} aria-hidden="true" />
+            {!autoPaceOn
+              ? 'Manual mode: use the ↑ and ↓ keys in the prompter.'
+              : speechSupported
+                ? 'Chrome asks for the microphone once. On-device speech is used when its language pack is installed.'
+                : 'Voice follow needs Chrome or a Chromium browser. Auto pace works everywhere.'}
+          </p>
         </div>
       </div>
     </section>

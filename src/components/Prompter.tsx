@@ -9,6 +9,7 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from 'react'
 import {
+  ArrowUpDown,
   ChevronLeft,
   ChevronRight,
   Info,
@@ -30,7 +31,7 @@ import { useSpeechRecognition } from '../hooks/useSpeechRecognition'
 import { useWakeLock } from '../hooks/useWakeLock'
 import type { PrompterSettings, Theme } from '../types'
 
-type PrompterMode = 'voice' | 'auto'
+type PrompterMode = 'voice' | 'auto' | 'manual'
 
 interface PrompterProps {
   script: ParsedScript
@@ -98,16 +99,16 @@ export function Prompter({
   onExit,
 }: PrompterProps) {
   const [mode, setMode] = useState<PrompterMode>(() =>
-    settings.voiceFollow && speechSupported ? 'voice' : 'auto',
+    !settings.autoPace ? 'manual' : settings.voiceFollow && speechSupported ? 'voice' : 'auto',
   )
-  const [isPlaying, setIsPlaying] = useState(true)
+  const [isPlaying, setIsPlaying] = useState(settings.autoPace)
   const [activeWordIndex, setActiveWordIndexState] = useState(0)
   const [elapsed, setElapsed] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [installElapsed, setInstallElapsed] = useState(0)
   const [isFullscreen, setIsFullscreen] = useState(() => Boolean(document.fullscreenElement))
   const activeWordRef = useRef(0)
-  const isPlayingRef = useRef(true)
+  const isPlayingRef = useRef(settings.autoPace)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const wordElements = useRef(new Map<number, HTMLSpanElement>())
   const scrollRafRef = useRef<number | null>(null)
@@ -291,6 +292,7 @@ export function Prompter({
   }, [])
 
   const togglePlay = useCallback(() => {
+    if (mode === 'manual') return
     if (isPlaying) {
       setIsPlaying(false)
       if (mode === 'voice') stopSpeech()
@@ -315,15 +317,58 @@ export function Prompter({
     (nextMode: PrompterMode) => {
       if (nextMode === 'voice') {
         if (!speechSupported) return
+        onSettingsChange({ autoPace: true, voiceFollow: true })
         setMode('voice')
         setIsPlaying(true)
-      } else {
+        return
+      }
+
+      if (nextMode === 'auto') {
+        onSettingsChange({ autoPace: true, voiceFollow: false })
         stopSpeech()
         setMode('auto')
         setIsPlaying(true)
+        return
+      }
+
+      stopSpeech()
+      onSettingsChange({ autoPace: false })
+      setMode('manual')
+      setIsPlaying(false)
+    },
+    [onSettingsChange, speechSupported, stopSpeech],
+  )
+
+  const handleSettingsChange = useCallback(
+    (patch: Partial<PrompterSettings>) => {
+      onSettingsChange(patch)
+
+      if (patch.autoPace === false) {
+        stopSpeech()
+        setMode('manual')
+        setIsPlaying(false)
+        return
+      }
+
+      if (patch.autoPace === true) {
+        setMode(settings.voiceFollow && speechSupported ? 'voice' : 'auto')
+        setIsPlaying(true)
+        return
+      }
+
+      if (patch.voiceFollow === false && mode === 'voice') {
+        stopSpeech()
+        setMode('auto')
+        setIsPlaying(true)
+        return
+      }
+
+      if (patch.voiceFollow === true && settings.autoPace && mode !== 'voice') {
+        setMode('voice')
+        setIsPlaying(true)
       }
     },
-    [speechSupported, stopSpeech],
+    [mode, onSettingsChange, settings.autoPace, settings.voiceFollow, speechSupported, stopSpeech],
   )
 
   const goToSegment = useCallback(
@@ -349,8 +394,10 @@ export function Prompter({
         setIsPlaying(true)
         startSpeech()
       }, 260)
-    } else {
+    } else if (mode === 'auto') {
       setIsPlaying(true)
+    } else {
+      setIsPlaying(false)
     }
   }, [mode, setActiveWord, startSpeech, stopSpeech])
 
@@ -460,10 +507,10 @@ export function Prompter({
   }
 
   const handleMicClick = () => {
-    if (mode === 'auto') {
-      switchMode('voice')
-    } else {
+    if (mode === 'voice') {
       togglePlay()
+    } else {
+      switchMode('voice')
     }
   }
 
@@ -490,17 +537,19 @@ export function Prompter({
     script.words.length > 1 ? (activeWordIndex / (script.words.length - 1)) * 100 : 0
   const isListening =
     mode === 'voice' && isPlaying && (speech.status === 'listening' || speech.status === 'starting')
-  const statusLabel = speech.error
-    ? 'Mic off'
-    : !isPlaying
-      ? 'Paused'
-      : mode === 'voice'
-      ? speech.error
+  const statusLabel =
+    mode === 'manual'
+      ? 'Manual'
+      : speech.error
         ? 'Mic off'
-        : isListening
-          ? 'Listening'
-          : 'Arming mic'
-      : 'Auto pace'
+        : !isPlaying
+          ? 'Paused'
+          : mode === 'voice'
+            ? isListening
+              ? 'Listening'
+              : 'Arming mic'
+            : 'Auto pace'
+  const footerStatusLabel = mode === 'manual' ? 'Arrows ↑↓' : statusLabel
 
   const promptStyle = {
     '--prompt-font': FONT_STACKS[settings.fontFamily],
@@ -632,7 +681,7 @@ export function Prompter({
             aria-label={
               !speechSupported
                 ? 'Voice follow needs Chrome'
-                : mode === 'auto'
+                : mode !== 'voice'
                   ? 'Switch to voice follow'
                   : isPlaying
                     ? 'Pause voice follow'
@@ -643,8 +692,8 @@ export function Prompter({
           </button>
           <div className="prompter__mic-copy">
             <div className="prompter__mic-label">
-              {mode === 'voice' ? 'Voice follow' : 'Auto pace'}
-              <span className="label">{statusLabel}</span>
+              {mode === 'voice' ? 'Voice follow' : mode === 'auto' ? 'Auto pace' : 'Manual'}
+              <span className="label">{footerStatusLabel}</span>
               {speech.engine ? (
                 <button
                   type="button"
@@ -659,15 +708,17 @@ export function Prompter({
               ) : null}
             </div>
             <div className="prompter__heard">
-              {mode === 'voice'
-                ? heardPreview
-                  ? `“${heardPreview}”`
-                  : speech.error
-                    ? speech.error.code === 'network'
-                      ? 'Speech service offline'
-                      : 'Microphone unavailable'
-                    : 'Say a line to take the cue'
-                : `${settings.autoScrollWpm} wpm · ${isPlaying ? 'scrolling' : 'holding'}`}
+              {mode === 'manual'
+                ? 'Use ↑ / ↓ to move the script'
+                : mode === 'voice'
+                  ? heardPreview
+                    ? `“${heardPreview}”`
+                    : speech.error
+                      ? speech.error.code === 'network'
+                        ? 'Speech service offline'
+                        : 'Microphone unavailable'
+                      : 'Say a line to take the cue'
+                  : `${settings.autoScrollWpm} wpm · ${isPlaying ? 'scrolling' : 'holding'}`}
             </div>
           </div>
         </div>
@@ -676,8 +727,20 @@ export function Prompter({
           <button type="button" className="transport-btn" onClick={() => goToSegment(-1)} aria-label="Previous line">
             <ChevronLeft size={17} strokeWidth={1.7} />
           </button>
-          <button type="button" className="transport-btn transport-btn--play" onClick={togglePlay} aria-label={isPlaying ? 'Pause' : 'Play'}>
-            {isPlaying ? <Pause size={17} strokeWidth={1.8} /> : <Play size={17} strokeWidth={1.8} />}
+          <button
+            type="button"
+            className="transport-btn transport-btn--play"
+            onClick={togglePlay}
+            disabled={mode === 'manual'}
+            aria-label={mode === 'manual' ? 'Manual mode — use the arrow keys' : isPlaying ? 'Pause' : 'Play'}
+          >
+            {mode === 'manual' ? (
+              <ArrowUpDown size={17} strokeWidth={1.8} />
+            ) : isPlaying ? (
+              <Pause size={17} strokeWidth={1.8} />
+            ) : (
+              <Play size={17} strokeWidth={1.8} />
+            )}
           </button>
           <button type="button" className="transport-btn" onClick={() => goToSegment(1)} aria-label="Next line">
             <ChevronRight size={17} strokeWidth={1.7} />
@@ -701,8 +764,9 @@ export function Prompter({
         open={settingsOpen}
         settings={settings}
         theme={theme}
-        onChange={onSettingsChange}
+        onChange={handleSettingsChange}
         onThemeChange={onThemeChange}
+        voiceSupported={speechSupported}
         onClose={() => setSettingsOpen(false)}
         onExit={handleExit}
         onDeviceState={speech.onDeviceState}

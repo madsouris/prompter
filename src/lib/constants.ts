@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS: PrompterSettings = {
   showGuide: true,
   mirror: false,
   autoScrollWpm: 150,
+  autoPace: true,
   voiceFollow: true,
 }
 

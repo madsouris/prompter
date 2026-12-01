@@ -4,8 +4,6 @@ A voice-following teleprompter for the browser.
 
 **[Open the live app](https://madsouris.github.io/prompter/)** · Chrome or another Chromium browser for voice follow.
 
-![Prompter studio in light mode](docs/studio-light.png)
-
 Prompter keeps your script in the browser, breaks long copy into calm sentence-sized lines,
 and moves the page as you speak. No account, no backend, no second screen.
 
@@ -18,7 +16,7 @@ and moves the page as you speak. No account, no backend, no second screen.
 - **Type that fits the room.** Serif, sans, and mono faces; size from 32–128px; weight from 300–800; line height, line length, alignment, and an eye line.
 - **Light and dark stages.** Tuned separately, not inverted. The prompter uses the same palette as the studio.
 - **Made for the live moment.** Full screen, screen wake lock, mirrored text for beam-splitter rigs, elapsed time, progress, and keyboard transport.
-- **A fallback that always works.** No speech engine? Auto pace scrolls at a settable WPM.
+- **Auto pace, or arrows only.** Auto pace is a visible toggle. Turn it off for a still script and use `↑` / `↓`; voice follow is only available while auto pace is on. When voice is off, auto pace scrolls at a settable WPM.
 
 ![Prompter running in dark mode](docs/prompter-dark.png)
 
@@ -71,24 +69,6 @@ pnpm lint
 The Playwright suite uses the installed Chromium. In CI or on a new machine, run
 `pnpm exec playwright install chromium` first.
 
-## Deploy
-
-The output is a static `dist/` folder. Vite is configured with a relative base, so it works at a domain
-root or a subpath.
-
-### GitHub Pages
-
-The workflow in `.github/workflows/deploy.yml` tests, builds, and deploys on every push to `main`.
-Enable **Settings → Pages → Build and deployment → GitHub Actions** once for the repository.
-
-For a custom subdomain, add the hostname to `public/CNAME` (for example `prompter.example.com`), point
-a `CNAME` DNS record at `madsouris.github.io`, and set the custom domain in the Pages settings.
-
-### Vercel or Netlify
-
-Build command `pnpm build`, output directory `dist`. Both serve the bundle as-is; there is no server code
-to deploy.
-
 ## How voice following works
 
 Every result from the speech API is normalized into a rolling tail of spoken words. The aligner runs a
@@ -135,12 +115,6 @@ local recognition automatically and no longer depends on the cloud for that lang
 React 19, TypeScript 7, Vite 8, Tailwind CSS 4, Vitest, Playwright. Fonts are bundled locally
 (Instrument Serif, Archivo, Newsreader, Spline Sans Mono) so the reading surface does not depend on a
 font CDN.
-
-## Screenshots
-
-| Studio — dark | Live — light | Phone |
-| --- | --- | --- |
-| ![Studio dark](docs/studio-dark.png) | ![Prompter light](docs/prompter-light.png) | ![Mobile prompter](docs/prompter-mobile.png) |
 
 ## License
 

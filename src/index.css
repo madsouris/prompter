@@ -265,16 +265,17 @@ button, a, input, textarea, [tabindex] { -webkit-tap-highlight-color: transparen
 .theme-switch__option[data-active="true"] { background: var(--ink); color: var(--paper); }
 
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.42fr) minmax(280px, 0.58fr);
-  gap: clamp(32px, 5vw, 82px);
-  align-items: end;
-  padding: clamp(30px, 3.4vw, 44px) 0 clamp(24px, 2.6vw, 32px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(16px, 2vw, 24px);
+  padding: clamp(46px, 6vw, 84px) 0 clamp(40px, 5vw, 64px);
   border-bottom: 1px solid var(--line);
+  text-align: center;
   animation: rise 0.8s 0.08s var(--ease-out) both;
 }
 
-.hero__kicker { display: flex; align-items: center; gap: 12px; }
+.hero__kicker { display: flex; align-items: center; justify-content: center; gap: 12px; }
 
 .hero__tally {
   width: 7px;
@@ -285,11 +286,12 @@ button, a, input, textarea, [tabindex] { -webkit-tap-highlight-color: transparen
 }
 
 .hero h1 {
-  margin-top: clamp(14px, 1.8vw, 22px);
+  max-width: 17ch;
+  margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(50px, 5.6vw, 80px);
+  font-size: clamp(56px, 7.2vw, 104px);
   font-weight: 400;
-  line-height: 0.91;
+  line-height: 0.9;
   letter-spacing: -0.045em;
   color: var(--ink);
   text-wrap: balance;
@@ -300,45 +302,43 @@ button, a, input, textarea, [tabindex] { -webkit-tap-highlight-color: transparen
   font-weight: 400;
 }
 
-.hero__note {
-  max-width: 360px;
-  padding-left: clamp(0px, 2vw, 26px);
-  border-left: 1px solid var(--line);
-  padding-bottom: 8px;
-}
-
-.hero__note p {
-  max-width: 34ch;
+.hero__lede {
+  max-width: 54ch;
+  margin: 0;
   color: var(--ink-soft);
-  font-size: 14px;
-  line-height: 1.62;
+  font-size: clamp(14px, 1.2vw, 16px);
+  line-height: 1.65;
   text-wrap: pretty;
 }
 
-.hero__specs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 24px;
-  padding-top: 15px;
-  border-top: 1px solid var(--line);
-}
-
-.hero__specs dt {
-  font-family: var(--font-mono);
-  font-size: 8.5px;
+.hero__jump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  margin-top: 6px;
+  padding: 0 17px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-ui);
+  font-size: 9px;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--muted);
+  transition: background-color 170ms ease, border-color 170ms ease, color 170ms ease;
 }
 
-.hero__specs dd {
-  margin-top: 6px;
-  color: var(--ink);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.35;
+.hero__jump svg { transition: transform 180ms var(--ease-out); }
+
+.hero__jump:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
+
+.hero__jump:hover svg { transform: translateY(2px); }
 
 .site-foot {
   @apply flex items-center justify-between;
@@ -400,18 +400,16 @@ button, a, input, textarea, [tabindex] { -webkit-tap-highlight-color: transparen
 
 @media (max-width: 1080px) {
   .masthead__tagline { display: none; }
-  .hero { grid-template-columns: minmax(0, 1.2fr) minmax(250px, 0.8fr); gap: 38px; }
-  .hero h1 { font-size: clamp(50px, 6.7vw, 76px); }
+  .hero { gap: 18px; }
+  .hero h1 { font-size: clamp(54px, 8.4vw, 88px); }
 }
 
 @media (max-width: 820px) {
   .masthead { min-height: 66px; gap: 12px; }
   .engine-status { display: none; }
-  .hero { grid-template-columns: 1fr; gap: 18px; padding: 24px 0 20px; }
-  .hero h1 { font-size: clamp(44px, 11vw, 66px); }
-  .hero__note { max-width: 520px; padding-left: 14px; padding-bottom: 0; }
-  .hero__note p { font-size: 13px; line-height: 1.55; }
-  .hero__specs { max-width: 480px; margin-top: 18px; padding-top: 12px; }
+  .hero { gap: 16px; padding: 40px 0 36px; }
+  .hero h1 { font-size: clamp(50px, 12vw, 78px); }
+  .hero__lede { max-width: 44ch; font-size: 13.5px; line-height: 1.6; }
   .site-foot { align-items: flex-start; flex-direction: column; gap: 12px; }
 }
 
@@ -422,8 +420,8 @@ button, a, input, textarea, [tabindex] { -webkit-tap-highlight-color: transparen
   .masthead__tools { gap: 6px; }
   .theme-switch { width: 58px; height: 34px; }
   .icon-button { width: 34px; height: 34px; }
-  .hero__note p { font-size: 13.5px; }
-  .hero__specs { gap: 12px; margin-top: 24px; }
+  .hero__jump { min-height: 44px; padding-inline: 14px; }
+  .hero__lede { font-size: 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

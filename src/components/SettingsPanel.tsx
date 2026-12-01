@@ -14,6 +14,7 @@ interface SettingsPanelProps {
   onThemeChange: (theme: Theme) => void
   onClose: () => void
   onExit: () => void
+  voiceSupported: boolean
   onDeviceState: OnDeviceSpeechState
   engine: SpeechEngine | null
   language: string
@@ -72,6 +73,7 @@ export function SettingsPanel({
   onThemeChange,
   onClose,
   onExit,
+  voiceSupported,
   onDeviceState,
   engine,
   language,
@@ -174,15 +176,45 @@ export function SettingsPanel({
 
         <p className="prompter__drawer-section-label">Pace</p>
         <div className="control-block">
-          <RangeField
-            label="Auto scroll speed"
-            value={settings.autoScrollWpm}
-            min={70}
-            max={240}
-            step={5}
-            display={`${settings.autoScrollWpm} wpm`}
-            onChange={(autoScrollWpm) => onChange({ autoScrollWpm })}
-          />
+          <div className="control-heading">
+            <span>Scroll mode</span>
+            <output>
+              {!settings.autoPace ? 'Manual' : settings.voiceFollow && voiceSupported ? 'Voice follow' : 'Auto pace'}
+            </output>
+          </div>
+          <div className="toggle-row">
+            <Toggle
+              label="Auto pace"
+              on={settings.autoPace}
+              onChange={(autoPace) => onChange({ autoPace })}
+            />
+            <Toggle
+              label="Voice follow"
+              on={settings.autoPace && settings.voiceFollow && voiceSupported}
+              disabled={!settings.autoPace || !voiceSupported}
+              onChange={(voiceFollow) => onChange({ voiceFollow })}
+            />
+          </div>
+          {settings.autoPace ? (
+            <div className="drawer-speed">
+              <RangeField
+                label="Auto pace speed"
+                value={settings.autoScrollWpm}
+                min={70}
+                max={240}
+                step={5}
+                display={`${settings.autoScrollWpm} wpm`}
+                onChange={(autoScrollWpm) => onChange({ autoScrollWpm })}
+              />
+            </div>
+          ) : (
+            <p className="pace-off-note">
+              Auto pace is off. Use <kbd>↑</kbd> <kbd>↓</kbd> to move the script.
+            </p>
+          )}
+          <p className="pace-help">
+            Turn auto pace off for manual arrows only. Voice follow takes priority when it is on.
+          </p>
         </div>
 
         <p className="prompter__drawer-section-label">Speech</p>

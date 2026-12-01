@@ -351,6 +351,20 @@
 
 .transport-btn--play:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
 
+.transport-btn--play:disabled {
+  border-color: var(--stage-line);
+  background: transparent;
+  color: var(--stage-muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.transport-btn--play:disabled:hover {
+  border-color: var(--stage-line);
+  background: transparent;
+  color: var(--stage-muted);
+}
+
 .prompter__foot-right {
   display: flex;
   align-items: center;

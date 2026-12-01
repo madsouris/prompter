@@ -67,7 +67,7 @@ const FAKE_SPEECH = () => {
 async function prepare(page: Page) {
   await page.addInitScript(FAKE_SPEECH)
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: /Keep your eyes/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Paste your script/i })).toBeVisible()
 }
 
 test('edits a script, switches theme, and shows sentence-aware stats', async ({ page }) => {
@@ -81,6 +81,29 @@ test('edits a script, switches theme, and shows sentence-aware stats', async ({ 
   await page.getByRole('button', { name: 'Dark theme' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(page.getByText('Saved locally')).toBeVisible()
+})
+
+test('jumps from the hero to the focused editor', async ({ page }) => {
+  await prepare(page)
+  await page.getByRole('button', { name: 'Jump to the script' }).click()
+  await expect(page.getByLabel('Script editor')).toBeFocused()
+})
+
+test('manual mode uses arrow keys only', async ({ page }) => {
+  await prepare(page)
+  await page.getByRole('switch', { name: 'Enable auto pace' }).click()
+  await expect(page.getByRole('switch', { name: 'Enable voice follow' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Start prompter in full screen' }).click()
+
+  await expect(page.locator('.prompter__top-state')).toContainText('Manual')
+  await expect(page.getByRole('button', { name: 'Manual mode — use the arrow keys' })).toBeDisabled()
+  await expect(page.locator('.prompter__line.is-active')).toHaveText('Good evening.')
+
+  await page.keyboard.press('ArrowDown')
+  await expect(page.locator('.prompter__line.is-active')).toHaveText('The room is yours.')
+
+  await page.keyboard.press('Escape')
+  await expect(page.getByLabel('Script editor')).toBeVisible()
 })
 
 test('launches the prompter, follows a mock transcript, and pauses', async ({ page }) => {
@@ -112,6 +135,9 @@ test('changes typography from the live controls drawer', async ({ page }) => {
   await page.getByRole('button', { name: 'Open controls' }).click()
   await expect(page.getByRole('dialog', { name: 'Prompter controls' })).toBeVisible()
   await expect(page.getByText('On-device recognition')).toBeVisible()
+
+  await page.getByRole('switch', { name: 'Auto pace' }).click()
+  await expect(page.locator('.prompter__top-state')).toContainText('Manual')
 
   await page.getByRole('button', { name: 'Mono' }).click()
   await expect(page.locator('.prompter__content')).toHaveCSS('font-family', /Spline Sans Mono/)
