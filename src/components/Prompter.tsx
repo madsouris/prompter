@@ -104,6 +104,7 @@ export function Prompter({
   const [activeWordIndex, setActiveWordIndexState] = useState(0)
   const [elapsed, setElapsed] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [installElapsed, setInstallElapsed] = useState(0)
   const [isFullscreen, setIsFullscreen] = useState(() => Boolean(document.fullscreenElement))
   const activeWordRef = useRef(0)
   const isPlayingRef = useRef(true)
@@ -111,6 +112,7 @@ export function Prompter({
   const wordElements = useRef(new Map<number, HTMLSpanElement>())
   const scrollRafRef = useRef<number | null>(null)
   const restartTimerRef = useRef<number | null>(null)
+  const installStartedAtRef = useRef<number | null>(null)
 
   const lastWordIndex = Math.max(0, script.words.length - 1)
   const activeSegmentIndex = useMemo(
@@ -299,7 +301,10 @@ export function Prompter({
   }, [isPlaying, mode, startSpeech, stopSpeech])
 
   const handleInstallOnDevice = useCallback(async () => {
+    installStartedAtRef.current = Date.now()
+    setInstallElapsed(0)
     const installed = await installOnDevice()
+    installStartedAtRef.current = null
     if (installed && mode === 'voice') {
       setIsPlaying(true)
       startSpeech()
@@ -471,6 +476,16 @@ export function Prompter({
     (speech.error?.code === 'network' || speech.error?.code === 'language-not-supported') &&
     canInstallOnDevice
   const installingOnDevice = speech.onDeviceState === 'installing'
+
+  useEffect(() => {
+    if (!installingOnDevice || installStartedAtRef.current === null) return
+    const timer = window.setInterval(() => {
+      if (installStartedAtRef.current === null) return
+      setInstallElapsed(Math.floor((Date.now() - installStartedAtRef.current) / 1000))
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [installingOnDevice])
+
   const progress =
     script.words.length > 1 ? (activeWordIndex / (script.words.length - 1)) * 100 : 0
   const isListening =
@@ -579,7 +594,9 @@ export function Prompter({
             </span>
             <div className="prompter__alert-actions">
               {installingOnDevice ? (
-                <span className="prompter__installing">Downloading on-device speech…</span>
+                <span className="prompter__installing">
+                  Downloading on-device speech… {formatDuration(installElapsed)}
+                </span>
               ) : canOfferOnDevice ? (
                 <button
                   type="button"
@@ -691,6 +708,7 @@ export function Prompter({
         onDeviceState={speech.onDeviceState}
         engine={speech.engine}
         language={speech.language}
+        installElapsed={installElapsed}
         onInstallOnDevice={() => void handleInstallOnDevice()}
       />
     </div>

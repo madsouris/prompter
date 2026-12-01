@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
+import { formatDuration } from '../lib/script'
 import type { OnDeviceSpeechState, SpeechEngine } from '../lib/speech'
 import type { PrompterSettings, Theme } from '../types'
 import { AlignControl, RangeField, Toggle, TypefaceControl } from './ui'
@@ -16,6 +17,7 @@ interface SettingsPanelProps {
   onDeviceState: OnDeviceSpeechState
   engine: SpeechEngine | null
   language: string
+  installElapsed: number
   onInstallOnDevice: () => void
 }
 
@@ -54,7 +56,7 @@ function onDeviceCopy(state: OnDeviceSpeechState, language: string, engine: Spee
     case 'downloading':
       return `Download the ${language} language pack once to keep speech on this device and avoid cloud-service dropouts.`
     case 'installing':
-      return 'Chrome is downloading the language pack. Keep this tab open.'
+      return 'Chrome is downloading the language pack. It does not expose a percentage; keep this tab open.'
     case 'unavailable':
       return `Chrome has no on-device pack for ${language}. Cloud speech is still available.`
     default:
@@ -73,6 +75,7 @@ export function SettingsPanel({
   onDeviceState,
   engine,
   language,
+  installElapsed,
   onInstallOnDevice,
 }: SettingsPanelProps) {
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -196,7 +199,7 @@ export function SettingsPanel({
           ) : null}
           {onDeviceState === 'installing' ? (
             <button type="button" className="engine-action" disabled>
-              Downloading…
+              Downloading…{installElapsed > 0 ? ` ${formatDuration(installElapsed)}` : ''}
             </button>
           ) : null}
         </div>

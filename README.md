@@ -105,7 +105,7 @@ local recognition automatically and no longer depends on the cloud for that lang
 
 ### If the mic stops early
 
-1. Open **Controls → Speech**. If it says *Downloadable*, press **Download language pack**. Keep the tab open while Chrome downloads it.
+1. Open **Controls → Speech**. If it says *Downloadable*, press **Download language pack**. Keep the tab open while Chrome downloads it. Chrome does not expose a percentage; the app shows elapsed download time and the status flips from *Downloading* to *Ready* when it finishes. The English pack is typically on the order of 100 MB — the exact size is Chrome-managed and not exposed to the page.
 2. Retry voice follow. The footer engine chip should now say **local**.
 3. If the pack is unavailable for your language, switch to **auto pace** or change Chrome's language.
 4. Make sure another tab is not holding the speech service. Chrome's cloud recognition is single-session.
