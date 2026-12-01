@@ -1,11 +1,23 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const FAKE_SPEECH = () => {
+  let onDeviceInstalled = false
+
   class FakeRecognition {
+    static async available() {
+      return onDeviceInstalled ? 'available' : 'downloadable'
+    }
+
+    static async install() {
+      onDeviceInstalled = true
+      return true
+    }
+
     continuous = true
     interimResults = true
     lang = 'en-US'
     maxAlternatives = 1
+    processLocally = false
     onstart: ((event: Event) => void) | null = null
     onend: ((event: Event) => void) | null = null
     onerror: ((event: Event) => void) | null = null
@@ -29,6 +41,7 @@ const FAKE_SPEECH = () => {
     SpeechRecognition?: typeof FakeRecognition
     webkitSpeechRecognition?: typeof FakeRecognition
     __emitSpeech?: (text: string) => void
+    __emitSpeechError?: (code: string) => void
   }
 
   speechWindow.SpeechRecognition = FakeRecognition
@@ -42,6 +55,12 @@ const FAKE_SPEECH = () => {
       length: 1,
     }
     recognition.onresult({ resultIndex: 0, results })
+  }
+
+  speechWindow.__emitSpeechError = (code: string) => {
+    const recognition = speechWindow.__speech
+    if (!recognition?.onerror) return
+    recognition.onerror({ error: code, message: '' })
   }
 }
 
@@ -92,6 +111,7 @@ test('changes typography from the live controls drawer', async ({ page }) => {
   await page.getByRole('button', { name: 'Start prompter in full screen' }).click()
   await page.getByRole('button', { name: 'Open controls' }).click()
   await expect(page.getByRole('dialog', { name: 'Prompter controls' })).toBeVisible()
+  await expect(page.getByText('On-device recognition')).toBeVisible()
 
   await page.getByRole('button', { name: 'Mono' }).click()
   await expect(page.locator('.prompter__content')).toHaveCSS('font-family', /Spline Sans Mono/)
@@ -99,6 +119,21 @@ test('changes typography from the live controls drawer', async ({ page }) => {
   await page.getByRole('button', { name: 'Close controls' }).click()
   await page.getByRole('button', { name: 'Exit prompter' }).click()
   await expect(page.getByLabel('Script editor')).toBeVisible()
+})
+
+test('recovers from a cloud speech failure with on-device recognition', async ({ page }) => {
+  await prepare(page)
+  await page.getByRole('button', { name: 'Start prompter in full screen' }).click()
+  await page.waitForTimeout(600)
+
+  await page.evaluate(() => {
+    ;(window as Window & { __emitSpeechError?: (code: string) => void }).__emitSpeechError?.('network')
+  })
+
+  await expect(page.locator('.prompter__alert')).toContainText('cloud speech service is unreachable')
+  await page.getByRole('button', { name: 'Install on-device' }).click()
+  await expect(page.locator('.prompter__alert')).toHaveCount(0)
+  await expect(page.locator('.prompter__engine')).toHaveText('local')
 })
 
 test('keeps the studio usable at a phone width', async ({ page }) => {

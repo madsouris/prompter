@@ -12,6 +12,7 @@ and moves the page as you speak. No account, no backend, no second screen.
 ## What it does
 
 - **Voice-following scroll.** Chrome's speech recognition feeds a fuzzy aligner that tracks your place in the script and eases the active line to the eye line.
+- **On-device when possible.** Chrome 139+ can run recognition locally after a one-time language-pack download. The prompter offers the install when Chrome's cloud speech service drops, and falls back to cloud otherwise.
 - **Sentence-aware line breaks.** `Intl.Segmenter` splits paragraphs into sentences; overlong sentences break at clauses before a hard word limit.
 - **A real typing surface.** Type, paste, drop a `.txt` file, import, export, clear with a confirmation step. Everything autosaves to `localStorage`.
 - **Type that fits the room.** Serif, sans, and mono faces; size from 32–128px; weight from 300–800; line height, line length, alignment, and an eye line.
@@ -26,6 +27,7 @@ and moves the page as you speak. No account, no backend, no second screen.
 | Area | Support |
 | --- | --- |
 | Voice follow | Chrome, Edge, and Chromium browsers with the Web Speech API |
+| On-device voice | Chrome 139+ with an installed language pack; the app can download it |
 | Auto pace, editor, themes, typography | All current browsers |
 | Full screen, wake lock, clipboard | Chromium recommended; the app degrades gracefully |
 
@@ -36,10 +38,11 @@ Voice follow requires a secure context (`https://` or `localhost`) and microphon
 Your script is stored in this browser with `localStorage`. There is no application server, no account,
 no analytics, and no upload path for the script.
 
-Voice follow uses Chrome's Web Speech API. Chrome may send microphone audio to its speech-recognition
-service over the network; that is controlled by Chrome, not by Prompter. If you need fully offline
-recognition, use auto pace or a local speech stack. Don't read the marketing line as “audio never leaves
-the device,” because that would not be true.
+Voice follow uses Chrome's Web Speech API. When Chrome's on-device language pack is installed, audio is
+processed locally. Otherwise Chrome may send microphone audio to its cloud speech-recognition service;
+that is controlled by Chrome, not by Prompter. The in-app **Controls → Speech** panel shows which engine is
+active and can download the on-device pack. Don't read the marketing line as “audio never leaves the
+device,” because that would not be true.
 
 ## Run it
 
@@ -96,12 +99,24 @@ the new word, and the view eases to it at roughly 40% of the stage height.
 
 Silence does not scroll. That is the point: the page waits for you.
 
+Chrome's cloud service can be unavailable on some networks, regions, or long sessions. Open
+**Controls → Speech** and download the on-device language pack once. Once installed, Prompter prefers
+local recognition automatically and no longer depends on the cloud for that language.
+
+### If the mic stops early
+
+1. Open **Controls → Speech**. If it says *Downloadable*, press **Download language pack**. Keep the tab open while Chrome downloads it.
+2. Retry voice follow. The footer engine chip should now say **local**.
+3. If the pack is unavailable for your language, switch to **auto pace** or change Chrome's language.
+4. Make sure another tab is not holding the speech service. Chrome's cloud recognition is single-session.
+
 ### Known limits
 
 - Heavy improvisation or reading far ahead can confuse any transcript aligner. Nudge a line, click the
   text, or restart.
 - Number and symbol formatting is normalized, but recognition of unusual names will always vary.
 - Speech recognition is a Chrome/Chromium feature. The rest of the app is not.
+- Cloud recognition can drop on restricted networks. On-device recognition avoids that, but the language pack is a sizable one-time download.
 
 ## Keyboard
 

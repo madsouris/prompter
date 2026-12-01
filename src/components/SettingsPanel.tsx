@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
+import type { OnDeviceSpeechState, SpeechEngine } from '../lib/speech'
 import type { PrompterSettings, Theme } from '../types'
 import { AlignControl, RangeField, Toggle, TypefaceControl } from './ui'
 import { ThemeSwitch } from './ThemeSwitch'
@@ -12,6 +13,53 @@ interface SettingsPanelProps {
   onThemeChange: (theme: Theme) => void
   onClose: () => void
   onExit: () => void
+  onDeviceState: OnDeviceSpeechState
+  engine: SpeechEngine | null
+  language: string
+  onInstallOnDevice: () => void
+}
+
+function onDeviceLabel(state: OnDeviceSpeechState): string {
+  switch (state) {
+    case 'checking':
+      return 'Checking'
+    case 'unsupported':
+      return 'Unsupported'
+    case 'available':
+      return 'Ready'
+    case 'downloadable':
+      return 'Downloadable'
+    case 'downloading':
+      return 'Downloading'
+    case 'installing':
+      return 'Installing'
+    case 'unavailable':
+      return 'Unavailable'
+    default:
+      return 'Failed'
+  }
+}
+
+function onDeviceCopy(state: OnDeviceSpeechState, language: string, engine: SpeechEngine | null): string {
+  switch (state) {
+    case 'checking':
+      return 'Checking whether this Chrome has an on-device language pack.'
+    case 'unsupported':
+      return 'This Chrome build does not expose on-device speech. Voice follow uses the cloud service.'
+    case 'available':
+      return engine === 'on-device'
+        ? 'Active. Audio is being processed on this device.'
+        : 'Installed. Voice follow will prefer on-device processing the next time it starts.'
+    case 'downloadable':
+    case 'downloading':
+      return `Download the ${language} language pack once to keep speech on this device and avoid cloud-service dropouts.`
+    case 'installing':
+      return 'Chrome is downloading the language pack. Keep this tab open.'
+    case 'unavailable':
+      return `Chrome has no on-device pack for ${language}. Cloud speech is still available.`
+    default:
+      return 'The on-device pack could not be checked or installed. Try again, or keep using cloud speech.'
+  }
 }
 
 export function SettingsPanel({
@@ -22,9 +70,17 @@ export function SettingsPanel({
   onThemeChange,
   onClose,
   onExit,
+  onDeviceState,
+  engine,
+  language,
+  onInstallOnDevice,
 }: SettingsPanelProps) {
   const closeRef = useRef<HTMLButtonElement>(null)
   const previousFocusRef = useRef<HTMLElement | null>(null)
+  const canInstall =
+    onDeviceState === 'downloadable' ||
+    onDeviceState === 'downloading' ||
+    onDeviceState === 'error'
 
   useEffect(() => {
     if (open) {
@@ -126,6 +182,25 @@ export function SettingsPanel({
           />
         </div>
 
+        <p className="prompter__drawer-section-label">Speech</p>
+        <div className="speech-engine">
+          <div className="speech-engine__head">
+            <span className="speech-engine__title">On-device recognition</span>
+            <span className="engine-badge" data-state={onDeviceState}>{onDeviceLabel(onDeviceState)}</span>
+          </div>
+          <p className="speech-engine__copy">{onDeviceCopy(onDeviceState, language, engine)}</p>
+          {canInstall ? (
+            <button type="button" className="engine-action" onClick={onInstallOnDevice}>
+              {onDeviceState === 'error' ? 'Try again' : 'Download language pack'}
+            </button>
+          ) : null}
+          {onDeviceState === 'installing' ? (
+            <button type="button" className="engine-action" disabled>
+              Downloading…
+            </button>
+          ) : null}
+        </div>
+
         <div className="control-bottom">
           <span className="control-heading" style={{ marginBottom: 0 }}>Surface</span>
           <ThemeSwitch theme={theme} onChange={onThemeChange} />
@@ -147,7 +222,8 @@ export function SettingsPanel({
         </div>
 
         <p className="prompter__drawer-footer">
-          Everything is stored in this browser. Voice follow uses Chrome’s built-in speech recognition.
+          Everything is stored in this browser. Voice follow prefers on-device speech when installed;
+          otherwise Chrome’s cloud speech service may process audio.
         </p>
       </aside>
     </>

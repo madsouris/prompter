@@ -287,6 +287,11 @@
   pointer-events: none;
 }
 
+@keyframes alert-in {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
 @keyframes mic-ping {
   0% { opacity: 0.6; transform: scale(1); }
   80%, 100% { opacity: 0; transform: scale(1.3); }
@@ -388,11 +393,11 @@
   z-index: 25;
   top: 78px;
   left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  width: max-content;
-  max-width: min(620px, calc(100vw - 32px));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 7px 11px;
+  width: min(780px, calc(100vw - 32px));
   min-height: 42px;
   padding: 9px 11px 9px 13px;
   transform: translateX(-50%);
@@ -402,13 +407,20 @@
   box-shadow: 0 12px 30px color-mix(in oklch, var(--stage-ink) 8%, transparent);
   font-size: 10.5px;
   line-height: 1.45;
-  animation: rise 0.3s var(--ease-out) both;
+  animation: alert-in 0.3s var(--ease-out) both;
 }
 
-.prompter__alert svg { flex: 0 0 auto; color: var(--accent); }
-.prompter__alert span { color: var(--stage-ink); }
+.prompter__alert > svg { margin-top: 2px; color: var(--accent); }
+.prompter__alert > span { grid-column: 2; color: var(--stage-ink); }
 
-.prompter__alert-actions { display: flex; align-items: center; gap: 4px; margin-left: 6px; }
+.prompter__alert-actions {
+  display: flex;
+  grid-column: 2;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: 0;
+}
 
 .prompter__alert-btn {
   height: 27px;
@@ -594,8 +606,8 @@
   .prompter__settings-button { display: none; }
   .prompter__content { padding-top: 30vh; padding-bottom: 44vh; padding-inline: 18px; }
   .prompter__guide { display: none; }
-  .prompter__alert { top: 68px; align-items: flex-start; font-size: 10px; }
-  .prompter__alert-actions { flex-direction: column; }
+  .prompter__alert { top: 68px; font-size: 10px; }
+  .prompter__alert-actions { grid-column: 1 / -1; flex-direction: column; align-items: stretch; }
   .prompter__drawer { width: min(100vw, 420px); }
 }
 
@@ -605,4 +617,126 @@
   .prompter__content { width: 94vw; }
   .transport-btn { width: 36px; height: 36px; }
   .transport-btn--play { width: 48px; height: 48px; margin: 0 3px; }
+}
+.prompter__engine {
+  padding: 1px 4px;
+  cursor: pointer;
+  border: 1px solid var(--stage-line);
+  color: var(--stage-muted);
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.prompter__engine:hover,
+.prompter__engine[data-downloadable="true"] {
+  border-color: color-mix(in oklch, var(--accent) 55%, var(--stage-line));
+  color: var(--accent-text);
+}
+
+.prompter__installing {
+  display: inline-flex;
+  align-items: center;
+  color: var(--stage-muted);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.prompter__alert-btn--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.prompter__alert-btn--primary:hover {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+}
+
+.speech-engine {
+  padding: 13px 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.speech-engine__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+
+.speech-engine__title {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.engine-badge {
+  margin-left: auto;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.engine-badge[data-state="available"] {
+  border-color: color-mix(in oklch, var(--success) 42%, var(--line));
+  color: var(--success);
+}
+
+.engine-badge[data-state="downloadable"],
+.engine-badge[data-state="downloading"],
+.engine-badge[data-state="installing"] {
+  border-color: color-mix(in oklch, var(--accent) 42%, var(--line));
+  color: var(--accent-text);
+}
+
+.speech-engine__copy {
+  max-width: 42ch;
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.engine-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  margin-top: 10px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.engine-action:hover {
+  border-color: var(--ink);
+  background: var(--paper-raised);
+}
+
+.engine-action:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+@media (max-width: 680px) {
+  .prompter__installing {
+    white-space: normal;
+  }
 }

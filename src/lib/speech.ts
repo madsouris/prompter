@@ -29,6 +29,7 @@ export interface SpeechRecognitionLike extends EventTarget {
   interimResults: boolean
   lang: string
   maxAlternatives: number
+  processLocally?: boolean
   onaudiostart: ((event: Event) => void) | null
   onaudioend: ((event: Event) => void) | null
   onend: ((event: Event) => void) | null
@@ -40,8 +41,24 @@ export interface SpeechRecognitionLike extends EventTarget {
   abort(): void
 }
 
+export type OnDeviceAvailability = 'available' | 'downloadable' | 'downloading' | 'unavailable'
+
+export type OnDeviceSpeechState =
+  | 'checking'
+  | 'unsupported'
+  | OnDeviceAvailability
+  | 'installing'
+  | 'error'
+
+export type SpeechEngine = 'cloud' | 'on-device'
+
 export interface SpeechRecognitionConstructorLike {
   new (): SpeechRecognitionLike
+  available?: (options: {
+    langs: string[]
+    processLocally?: boolean
+  }) => Promise<OnDeviceAvailability>
+  install?: (options: { langs: string[]; processLocally?: boolean }) => Promise<boolean>
 }
 
 export function getSpeechRecognitionConstructor(): SpeechRecognitionConstructorLike | null {
@@ -57,6 +74,11 @@ export function getSpeechRecognitionConstructor(): SpeechRecognitionConstructorL
 
 export function speechIsSupported(): boolean {
   return getSpeechRecognitionConstructor() !== null
+}
+
+export function canCheckOnDeviceSpeech(): boolean {
+  const Recognition = getSpeechRecognitionConstructor()
+  return typeof Recognition?.available === 'function' && typeof Recognition.install === 'function'
 }
 
 export function speechTokens(text: string): string[] {

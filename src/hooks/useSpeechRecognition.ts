@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  canCheckOnDeviceSpeech,
   getSpeechRecognitionConstructor,
   speechIsSupported,
   speechTokens,
+  type OnDeviceSpeechState,
+  type SpeechEngine,
   type SpeechRecognitionLike,
 } from '../lib/speech'
 import type { SpeechError } from '../types'
@@ -15,6 +18,12 @@ interface UseSpeechRecognitionOptions {
   lang?: string
 }
 
+function resolveLanguage(lang?: string): string {
+  if (lang) return lang
+  if (typeof navigator !== 'undefined' && navigator.language) return navigator.language
+  return 'en-US'
+}
+
 function speechErrorMessage(code: string): string {
   switch (code) {
     case 'not-allowed':
@@ -23,7 +32,9 @@ function speechErrorMessage(code: string): string {
     case 'audio-capture':
       return 'No microphone was found. Check your input device and try again.'
     case 'network':
-      return 'Chrome’s speech service is unreachable. Check your connection or use auto pace.'
+      return 'Chrome’s cloud speech service is unreachable. Retry, use on-device speech if available, or switch to auto pace.'
+    case 'language-not-supported':
+      return 'The on-device language pack is not ready. Retry to use Chrome cloud speech, or install it from Controls.'
     default:
       return 'Voice recognition stopped unexpectedly. You can restart it or use auto pace.'
   }
@@ -31,22 +42,47 @@ function speechErrorMessage(code: string): string {
 
 export function useSpeechRecognition({ onTranscript, onError, lang }: UseSpeechRecognitionOptions) {
   const [supported] = useState(() => speechIsSupported())
+  const [language] = useState(() => resolveLanguage(lang))
   const [status, setStatus] = useState<SpeechStatus>(supported ? 'idle' : 'unsupported')
   const [error, setError] = useState<SpeechError | null>(null)
   const [heardText, setHeardText] = useState('')
+  const [engine, setEngine] = useState<SpeechEngine | null>(null)
+  const [onDeviceState, setOnDeviceState] = useState<OnDeviceSpeechState>(() =>
+    canCheckOnDeviceSpeech() ? 'checking' : 'unsupported',
+  )
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
   const shouldListenRef = useRef(false)
+  const localReadyRef = useRef(false)
   const restartTimerRef = useRef<number | null>(null)
   const transcriptRef = useRef(onTranscript)
   const errorRef = useRef(onError)
-  const langRef = useRef(lang)
   const sessionRef = useRef(0)
 
   useEffect(() => {
     transcriptRef.current = onTranscript
     errorRef.current = onError
-    langRef.current = lang
-  }, [onTranscript, onError, lang])
+  }, [onTranscript, onError])
+
+  useEffect(() => {
+    const Recognition = getSpeechRecognitionConstructor()
+    if (!Recognition?.available || !Recognition.install) return
+
+    let cancelled = false
+
+    Recognition.available({ langs: [language], processLocally: true })
+      .then((availability) => {
+        if (cancelled) return
+        localReadyRef.current = availability === 'available'
+        setOnDeviceState(availability)
+      })
+      .catch(() => {
+        if (!cancelled) setOnDeviceState('error')
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [language])
 
   const clearRestartTimer = useCallback(() => {
     if (restartTimerRef.current !== null) {
@@ -97,11 +133,20 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: UseSpeechR
       return
     }
 
+    const useLocal = localReadyRef.current
     const recognition = new Recognition()
     recognition.continuous = true
     recognition.interimResults = true
     recognition.maxAlternatives = 1
-    recognition.lang = langRef.current ?? (navigator.language || 'en-US')
+    recognition.lang = language
+
+    try {
+      recognition.processLocally = useLocal
+    } catch {
+      // Older engines may expose a read-only or missing property.
+    }
+
+    setEngine(useLocal ? 'on-device' : 'cloud')
 
     recognition.onstart = () => {
       if (session === sessionRef.current && shouldListenRef.current) setStatus('listening')
@@ -130,19 +175,21 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: UseSpeechR
 
     recognition.onerror = (event) => {
       if (session !== sessionRef.current) return
-      if (event.error === 'aborted') return
-      if (event.error === 'no-speech') return
+      if (event.error === 'aborted' || event.error === 'no-speech') return
 
-      if (event.error === 'network') {
-        shouldListenRef.current = false
-        clearRestartTimer()
-        setStatus('error')
-        setError({ code: event.error, message: speechErrorMessage(event.error) })
-        errorRef.current?.()
-        return
+      if (event.error === 'language-not-supported') {
+        localReadyRef.current = false
+        setOnDeviceState('error')
+        setEngine('cloud')
       }
 
-      if (event.error === 'not-allowed' || event.error === 'service-not-allowed' || event.error === 'audio-capture') {
+      if (
+        event.error === 'network' ||
+        event.error === 'not-allowed' ||
+        event.error === 'service-not-allowed' ||
+        event.error === 'audio-capture' ||
+        event.error === 'language-not-supported'
+      ) {
         shouldListenRef.current = false
         clearRestartTimer()
         setStatus('error')
@@ -167,8 +214,10 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: UseSpeechR
           current.start()
           setStatus('starting')
         } catch {
+          shouldListenRef.current = false
           setStatus('error')
           setError({ code: 'restart-failed', message: speechErrorMessage('restart-failed') })
+          errorRef.current?.()
         }
       }, 320)
     }
@@ -181,8 +230,35 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: UseSpeechR
       shouldListenRef.current = false
       setStatus('error')
       setError({ code: 'start-failed', message: speechErrorMessage('start-failed') })
+      errorRef.current?.()
     }
-  }, [clearRestartTimer, supported])
+  }, [clearRestartTimer, language, supported])
+
+  const installOnDevice = useCallback(async () => {
+    const Recognition = getSpeechRecognitionConstructor()
+    if (!Recognition?.install) {
+      setOnDeviceState('unsupported')
+      return false
+    }
+
+    setOnDeviceState('installing')
+
+    try {
+      const installed = await Recognition.install({ langs: [language], processLocally: true })
+      if (!installed) {
+        setOnDeviceState('error')
+        return false
+      }
+
+      localReadyRef.current = true
+      setOnDeviceState('available')
+      setError(null)
+      return true
+    } catch {
+      setOnDeviceState('error')
+      return false
+    }
+  }, [language])
 
   useEffect(() => {
     return () => {
@@ -206,8 +282,12 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: UseSpeechR
     status,
     error,
     heardText,
+    language,
+    engine,
+    onDeviceState,
     isListening: status === 'listening' || status === 'starting',
     start,
     stop,
+    installOnDevice,
   }
 }

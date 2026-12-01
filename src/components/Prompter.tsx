@@ -149,6 +149,7 @@ export function Prompter({
   })
   const startSpeech = speech.start
   const stopSpeech = speech.stop
+  const installOnDevice = speech.installOnDevice
   useWakeLock(true)
 
   useEffect(() => {
@@ -296,6 +297,14 @@ export function Prompter({
       if (mode === 'voice') startSpeech()
     }
   }, [isPlaying, mode, startSpeech, stopSpeech])
+
+  const handleInstallOnDevice = useCallback(async () => {
+    const installed = await installOnDevice()
+    if (installed && mode === 'voice') {
+      setIsPlaying(true)
+      startSpeech()
+    }
+  }, [installOnDevice, mode, startSpeech])
 
   const switchMode = useCallback(
     (nextMode: PrompterMode) => {
@@ -454,13 +463,23 @@ export function Prompter({
   }
 
   const heardPreview = speech.heardText.split(/\s+/).slice(-8).join(' ')
+  const canInstallOnDevice =
+    speech.onDeviceState === 'downloadable' ||
+    speech.onDeviceState === 'downloading' ||
+    speech.onDeviceState === 'error'
+  const canOfferOnDevice =
+    (speech.error?.code === 'network' || speech.error?.code === 'language-not-supported') &&
+    canInstallOnDevice
+  const installingOnDevice = speech.onDeviceState === 'installing'
   const progress =
     script.words.length > 1 ? (activeWordIndex / (script.words.length - 1)) * 100 : 0
   const isListening =
     mode === 'voice' && isPlaying && (speech.status === 'listening' || speech.status === 'starting')
-  const statusLabel = !isPlaying
-    ? 'Paused'
-    : mode === 'voice'
+  const statusLabel = speech.error
+    ? 'Mic off'
+    : !isPlaying
+      ? 'Paused'
+      : mode === 'voice'
       ? speech.error
         ? 'Mic off'
         : isListening
@@ -554,9 +573,29 @@ export function Prompter({
         {speech.error && mode === 'voice' ? (
           <div className="prompter__alert" role="status">
             <Info size={15} aria-hidden="true" />
-            <span>{speech.error.message}</span>
+            <span>
+              {speech.error.message}
+              {canOfferOnDevice ? ' The on-device pack removes the cloud dependency.' : ''}
+            </span>
             <div className="prompter__alert-actions">
-              <button type="button" className="prompter__alert-btn" onClick={() => { setIsPlaying(true); startSpeech() }}>Retry</button>
+              {installingOnDevice ? (
+                <span className="prompter__installing">Downloading on-device speech…</span>
+              ) : canOfferOnDevice ? (
+                <button
+                  type="button"
+                  className="prompter__alert-btn prompter__alert-btn--primary"
+                  onClick={() => void handleInstallOnDevice()}
+                >
+                  {speech.onDeviceState === 'error' ? 'Retry install' : 'Install on-device'}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="prompter__alert-btn"
+                onClick={() => { setIsPlaying(true); startSpeech() }}
+              >
+                {speech.onDeviceState === 'available' ? 'Retry on-device' : 'Retry'}
+              </button>
               <button type="button" className="prompter__alert-btn" onClick={() => switchMode('auto')}>Auto pace</button>
             </div>
           </div>
@@ -589,13 +628,27 @@ export function Prompter({
             <div className="prompter__mic-label">
               {mode === 'voice' ? 'Voice follow' : 'Auto pace'}
               <span className="label">{statusLabel}</span>
+              {speech.engine ? (
+                <button
+                  type="button"
+                  className="prompter__engine"
+                  data-downloadable={speech.engine === 'cloud' && canInstallOnDevice}
+                  onClick={() => setSettingsOpen(true)}
+                  title="Speech engine settings"
+                  aria-label="Open speech engine settings"
+                >
+                  {speech.engine === 'on-device' ? 'local' : 'cloud'}
+                </button>
+              ) : null}
             </div>
             <div className="prompter__heard">
               {mode === 'voice'
                 ? heardPreview
                   ? `“${heardPreview}”`
                   : speech.error
-                    ? 'Microphone unavailable'
+                    ? speech.error.code === 'network'
+                      ? 'Speech service offline'
+                      : 'Microphone unavailable'
                     : 'Say a line to take the cue'
                 : `${settings.autoScrollWpm} wpm · ${isPlaying ? 'scrolling' : 'holding'}`}
             </div>
@@ -635,6 +688,10 @@ export function Prompter({
         onThemeChange={onThemeChange}
         onClose={() => setSettingsOpen(false)}
         onExit={handleExit}
+        onDeviceState={speech.onDeviceState}
+        engine={speech.engine}
+        language={speech.language}
+        onInstallOnDevice={() => void handleInstallOnDevice()}
       />
     </div>
   )

@@ -409,7 +409,7 @@ function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onSta
           <p className="launch-note">
             <Info size={11} aria-hidden="true" />
             {speechSupported
-              ? 'Chrome asks for the microphone once. Recognition is handled by Chrome, not this app.'
+              ? 'Chrome asks for the microphone once. On-device speech is used when its language pack is installed.'
               : 'Voice follow needs Chrome or a Chromium browser. Everything else runs here.'}
           </p>
         </div>
