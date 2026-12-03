@@ -246,7 +246,6 @@ function EditorPanel({
             <Button
               key="clear"
               size="sm"
-              destructive
               onClick={handleClear}
               disabled={parsed.isEmpty}
               aria-label={confirmClear ? 'Confirm clear script' : 'Clear script'}

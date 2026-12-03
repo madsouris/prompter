@@ -428,6 +428,13 @@
   --lg-on: var(--accent);
 }
 
+/* When the sheet becomes scrollable, Glisse adds a scroll-gutter
+   margin-inline-end to the body. That overrides the auto right margin and
+   pushes the column right; keep both sides auto so it stays centred. */
+.prompter-settings .lg-sheet-scroll[data-soften] > .lg-sheet-body {
+  margin-inline: auto;
+}
+
 .settings-sheet {
   display: flex;
   flex-direction: column;

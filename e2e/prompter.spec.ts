@@ -188,6 +188,26 @@ test('changes typography from the live controls drawer', async ({ page }) => {
   await expect(page.getByLabel('Script editor')).toBeVisible()
 })
 
+test('keeps the controls column centred when the sheet expands', async ({ page }) => {
+  await prepare(page)
+  await page.getByRole('button', { name: 'Start prompter in full screen' }).click()
+  await page.getByRole('button', { name: 'Open controls' }).click()
+  await page.getByRole('button', { name: 'Resize' }).click()
+  await page.waitForTimeout(800)
+
+  const centred = await page.evaluate(() => {
+    const panel = document.querySelector('.lg-sheet-panel')
+    const body = document.querySelector('.lg-sheet-body')
+    if (!panel || !body) return false
+    const panelRect = panel.getBoundingClientRect()
+    const bodyRect = body.getBoundingClientRect()
+    const expectedLeft = panelRect.left + (panelRect.width - bodyRect.width) / 2
+    return Math.abs(bodyRect.left - expectedLeft) < 2
+  })
+
+  expect(centred).toBe(true)
+})
+
 test('recovers from a cloud speech failure with on-device recognition', async ({ page }) => {
   await prepare(page)
   await page.getByRole('button', { name: 'Start prompter in full screen' }).click()
