@@ -84,10 +84,9 @@
   border-left: 1px solid var(--stage-line);
   color: var(--stage-muted);
   font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.12em;
-  line-height: 1;
-  text-transform: uppercase;
+  font-size: 10pt;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
@@ -99,10 +98,9 @@
   gap: 8px;
   color: var(--stage-muted);
   font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.1em;
-  line-height: 1;
-  text-transform: uppercase;
+  font-size: 10pt;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
@@ -123,9 +121,9 @@
   min-width: 62px;
   color: var(--stage-ink);
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  line-height: 1;
+  font-size: 10pt;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -233,12 +231,11 @@
 .prompter__guide-label {
   position: absolute;
   left: 44px;
-  top: -18px;
+  top: -20px;
   color: var(--stage-muted);
   font-family: var(--font-mono);
-  font-size: 7px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font-size: 10pt;
+  letter-spacing: 0.01em;
 }
 
 .prompter__footer {
@@ -303,20 +300,19 @@
   gap: 7px;
   color: var(--stage-ink);
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 10pt;
   font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: 0.03em;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
-.prompter__mic-label .label { color: var(--stage-muted); font-size: 7.5px; font-weight: 500; }
+.prompter__mic-label .label { color: var(--stage-muted); font-size: 10pt; font-weight: 500; }
 
 .prompter__engine {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 10pt;
+  letter-spacing: 0.01em;
 }
 
 .prompter__engine[data-downloadable="true"] { --lg-foreground: var(--accent-strong); }
@@ -327,8 +323,8 @@
   overflow: hidden;
   color: var(--stage-muted);
   font-family: var(--font-mono);
-  font-size: 8px;
-  line-height: 1.3;
+  font-size: 10pt;
+  line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -348,9 +344,9 @@
 .prompter__meta {
   color: var(--stage-muted);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 10pt;
   line-height: 1.4;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   text-align: right;
   white-space: nowrap;
 }
@@ -359,9 +355,8 @@
 
 .prompter__settings-button {
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 10pt;
+  letter-spacing: 0.01em;
 }
 
 .prompter__alert {
@@ -378,10 +373,12 @@
   padding: 12px 14px;
   transform: translateX(-50%);
   color: var(--stage-ink);
-  font-size: 10.5px;
-  line-height: 1.45;
+  font-size: 10pt;
+  line-height: 1.5;
   animation: alert-in 0.3s var(--ease-out) both;
 }
+
+.prompter__alert .lg-button { font-size: 10pt; }
 
 .prompter__alert > svg { margin-top: 2px; color: var(--accent); }
 .prompter__alert > span { grid-column: 2; color: var(--stage-ink); }
@@ -399,8 +396,8 @@
   align-items: center;
   color: var(--stage-muted);
   font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.03em;
+  font-size: 10pt;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
@@ -421,7 +418,7 @@
   color: var(--stage-ink);
 }
 
-.prompter__empty p { margin-top: 12px; font-size: 12px; }
+.prompter__empty p { margin-top: 12px; font-size: 10pt; }
 
 /* The settings sheet is paper glass, not stage glass. */
 .prompter-settings {
@@ -442,10 +439,13 @@
   margin: 20px 0 0;
   color: var(--accent-text);
   font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+  font-size: 10pt;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
+
+.settings-sheet .lg-button,
+.prompter-settings .lg-sheet-bar .lg-button { font-size: 10pt; }
 
 .settings-sheet .typeface { margin-top: 12px; }
 
@@ -474,7 +474,7 @@
   justify-content: space-between;
   gap: 18px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 10pt;
 }
 
 .shortcut__keys { display: flex; align-items: center; gap: 4px; }
@@ -485,9 +485,9 @@
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 10pt;
   line-height: 1.6;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
 .speech-engine {
@@ -505,22 +505,21 @@
 .speech-engine__title {
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 10pt;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .engine-badge {
   margin-left: auto;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 7px;
-  letter-spacing: 0.05em;
+  font-size: 10pt;
+  letter-spacing: 0.01em;
   line-height: 1.4;
-  text-transform: uppercase;
 }
 
 .engine-badge[data-state="available"] {
@@ -539,7 +538,7 @@
   max-width: 46ch;
   margin-bottom: 10px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 11pt;
   line-height: 1.55;
   text-wrap: pretty;
 }
@@ -559,7 +558,7 @@
   .prompter__brand .wordmark { font-size: 23px; }
   .prompter__brand .brand__mark { width: 23px; height: 23px; }
   .prompter__top-state { display: none; }
-  .prompter__timer { font-size: 10px; }
+  .prompter__timer { font-size: 10pt; }
   .prompter__footer { grid-template-columns: auto 1fr; min-height: 78px; gap: 10px; margin-inline: 10px; padding-inline: 12px; }
   .prompter__foot-left { grid-column: 1; }
   .prompter__mic-copy { display: none; }
@@ -567,7 +566,7 @@
   .prompter__foot-right { display: none; }
   .prompter__content { padding-top: 26vh; padding-bottom: 42vh; padding-inline: 18px; }
   .prompter__guide { display: none; }
-  .prompter__alert { top: 72px; font-size: 10px; }
+  .prompter__alert { top: 72px; font-size: 10pt; }
   .prompter__alert-actions { grid-column: 1 / -1; flex-direction: column; align-items: stretch; }
   .settings-sheet { padding-bottom: 18px; }
 }

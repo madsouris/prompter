@@ -281,11 +281,11 @@ function EditorPanel({
       <div className="editor-hint">
         <Info size={12} aria-hidden="true" />
         <span>
-          Paste or drop a <code>.txt</code> file. {!parsed.isEmpty ? 'Press Start prompter when you are ready.' : 'Need a starting point?'}{' '}
+          Paste or drop a <code>.txt</code> file.{' '}
           {parsed.isEmpty ? (
-            <Button size="sm" onClick={onLoadSample}>Load the sample script</Button>
+            <Button size="sm" onClick={onLoadSample}>Load sample</Button>
           ) : (
-            <span>Everything is stored on this device.</span>
+            <span>Everything stays on this device.</span>
           )}
         </span>
       </div>
@@ -363,7 +363,7 @@ function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onSta
               ? previewSegments.map((segment) => <p key={segment.id}>{segment.text}</p>)
               : placeholder.map((line) => <p key={line}>{line}</p>)}
           </div>
-          {settings.showGuide ? <span className="stage-guide" aria-hidden="true">Eye line</span> : null}
+          {settings.showGuide ? <span className="stage-guide" aria-hidden="true" /> : null}
         </div>
         <div className="stage-frame__footer">
           <span className="stage-meter" aria-hidden="true">
@@ -391,7 +391,7 @@ function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onSta
               <span className="assist-toggle__body">
                 <span className="assist-toggle__title">Auto pace</span>
                 <span className="assist-toggle__meta">
-                  {autoPaceOn ? `${settings.autoScrollWpm} wpm · auto scroll` : 'Off · arrows only'}
+                  {autoPaceOn ? `${settings.autoScrollWpm} wpm · auto` : 'Off · arrows'}
                 </span>
               </span>
               <Switch
@@ -411,7 +411,7 @@ function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onSta
                     : !autoPaceOn
                       ? 'Needs auto pace'
                       : voiceOn
-                        ? 'Mic drives the scroll'
+                        ? 'Mic drives scroll'
                         : 'Timed fallback'}
                 </span>
               </span>
@@ -442,7 +442,7 @@ function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onSta
             </p>
           )}
           <p className="pace-help">
-            Voice follow takes priority when it is on. Auto pace sets the steady scroll speed when it is not.
+            Voice follow takes priority. Auto pace sets the fallback speed.
           </p>
         </div>
 
@@ -480,7 +480,7 @@ function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onSta
         <div className="control-bottom">
           <div className="toggle-row">
             <Toggle
-              label="Smart line breaks"
+              label="Smart breaks"
               on={settings.smartLineBreaks}
               onChange={(smartLineBreaks) => onSettingsChange({ smartLineBreaks })}
             />
@@ -511,10 +511,10 @@ function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onSta
           <p className="launch-note">
             <Info size={11} aria-hidden="true" />
             {!autoPaceOn
-              ? 'Manual mode: use the ↑ and ↓ keys in the prompter.'
+              ? 'Use the ↑ and ↓ keys in the prompter.'
               : speechSupported
-                ? 'Chrome asks for the microphone once. On-device speech is used when its language pack is installed.'
-                : 'Voice follow needs Chrome or a Chromium browser. Auto pace works everywhere.'}
+                ? 'Chrome asks for the mic once. On-device speech is used when installed.'
+                : 'Voice follow needs Chrome. Auto pace works everywhere.'}
           </p>
         </div>
       </div>

@@ -61,7 +61,9 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="/Applications/Google Chrome.app/Contents/Ma
 - Use Glisse components (`Button`, `Switch`, `Slider`, `SegmentedControl`, `Toolbar`, `Glass`, `Sheet`, `Progress`) for controls and surfaces. Do not hand-roll buttons, toggles, sliders, drawers, blur, or `backdrop-filter`.
 - Glass needs a backdrop: the studio renders `.app-backdrop` and the prompter renders `.prompter__backdrop`, both marked with `data-glisse-backdrop`.
 - Theme glass with the `--lg-*` custom properties in `src/index.css`. Light/dark follows `data-theme` on `<html>`; do not add `dark:` overrides.
-- Keep the editorial typography, tiny uppercase labels, and asymmetric spacing. Rounded glass is intentional and replaces the old sharp-rule surfaces.
+- Keep the editorial typography and asymmetric spacing. Rounded glass is intentional and replaces the old sharp-rule surfaces.
+- Keep UI text at 10pt or larger. Prefer sentence case over all-caps labels, and keep secondary copy short enough to stay on one line where possible.
+- Let Glisse segmented controls keep their intrinsic width. Do not stretch them into a full-width track or override `.lg-tab-face`.
 - Respect `prefers-reduced-motion`; use the existing `--ease-out` tokens for layout motion and let Glisse handle its own accessibility preferences.
 - Keep the main call to action at the end of the stage panel, full width, and in the UI face rather than the display face.
 - Keep the two studio panels stretched to the same height on the two-column layout.

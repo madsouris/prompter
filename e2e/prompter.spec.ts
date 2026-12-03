@@ -173,6 +173,11 @@ test('changes typography from the live controls drawer', async ({ page }) => {
   await expect(page.locator('.prompter__top-state')).toContainText('Manual')
 
   await page.getByRole('radio', { name: 'Mono' }).click()
+  await expect(page.getByRole('radio', { name: 'Mono' })).toHaveAttribute('aria-checked', 'true')
+  const selectedIndex = await page.locator('.typeface').evaluate((element) => {
+    return getComputedStyle(element).getPropertyValue('--lg-index').trim()
+  })
+  expect(selectedIndex).toBe('2')
   await expect(page.locator('.prompter__content')).toHaveCSS('font-family', /Spline Sans Mono/)
 
   await page.getByRole('button', { name: 'Done', exact: true }).click()

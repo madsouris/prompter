@@ -78,15 +78,14 @@
   margin-bottom: 10px;
   color: var(--accent-text);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 10pt;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 
 .privacy__grid p {
   color: var(--ink-soft);
-  font-size: 12.5px;
+  font-size: 11pt;
   line-height: 1.65;
   text-wrap: pretty;
 }
@@ -97,7 +96,7 @@
   border-radius: 5px;
   background: color-mix(in oklch, var(--paper-raised) 58%, transparent);
   font-family: var(--font-mono);
-  font-size: 0.9em;
+  font-size: 0.95em;
 }
 
 .privacy__actions {
