@@ -22,32 +22,36 @@
 }
 
 :root {
-  --paper: oklch(0.962 0.014 82);
-  --paper-raised: oklch(0.981 0.009 82);
-  --ink: oklch(0.21 0.018 55);
-  --ink-soft: oklch(0.35 0.021 55);
-  --muted: oklch(0.45 0.02 58);
-  --line: oklch(0.845 0.017 76);
-  --line-strong: oklch(0.68 0.022 70);
-  --accent: oklch(0.63 0.215 33);
-  --accent-strong: oklch(0.56 0.23 31);
-  --accent-text: oklch(0.5 0.2 32);
-  --accent-ink: oklch(0.18 0.02 50);
-  --stage-bg: oklch(0.932 0.019 80);
-  --stage-ink: oklch(0.18 0.02 55);
-  --stage-muted: oklch(0.46 0.02 58);
-  --stage-line: oklch(0.76 0.022 72);
-  --success: oklch(0.55 0.13 150);
-  --warning: oklch(0.62 0.16 62);
-  --danger: oklch(0.56 0.22 26);
+  --paper: oklch(0.965 0.012 120);
+  --paper-raised: oklch(0.982 0.007 120);
+  --ink: oklch(0.21 0.02 135);
+  --ink-soft: oklch(0.35 0.02 135);
+  --muted: oklch(0.45 0.018 132);
+  --line: oklch(0.845 0.015 130);
+  --line-strong: oklch(0.68 0.02 132);
+  --accent: oklch(0.72 0.2 132);
+  --accent-strong: oklch(0.78 0.21 132);
+  --accent-text: oklch(0.44 0.15 132);
+  --accent-ink: oklch(0.17 0.03 132);
+  --complement: oklch(0.78 0.13 320);
+  --analog-cool: oklch(0.72 0.09 185);
+  --analog-warm: oklch(0.76 0.1 80);
+  --stage-bg: oklch(0.93 0.018 128);
+  --stage-ink: oklch(0.18 0.02 135);
+  --stage-muted: oklch(0.46 0.018 132);
+  --stage-line: oklch(0.76 0.02 130);
+  --success: oklch(0.55 0.13 170);
+  --warning: oklch(0.66 0.15 75);
+  --danger: oklch(0.54 0.2 15);
+  --logo-accent: var(--accent);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
-  /* Glisse glass, tuned to the warm paper palette. */
-  --lg-fill: oklch(0.56 0.23 31);
+  /* Glisse glass, tuned to the lime / split-complement palette. */
+  --lg-fill: var(--accent-strong);
   --lg-on: var(--accent);
-  --lg-off: oklch(0.82 0.02 76);
-  --lg-destructive: oklch(0.56 0.22 26);
+  --lg-off: oklch(0.82 0.018 130);
+  --lg-destructive: var(--danger);
   --lg-foreground: var(--ink);
   --lg-glass: color-mix(in oklch, var(--paper-raised) 46%, transparent);
   --lg-blur: 28px;
@@ -58,29 +62,32 @@
 }
 
 :root[data-theme="dark"] {
-  --paper: oklch(0.155 0.012 52);
-  --paper-raised: oklch(0.192 0.014 52);
-  --ink: oklch(0.93 0.016 80);
-  --ink-soft: oklch(0.8 0.018 78);
-  --muted: oklch(0.67 0.018 72);
-  --line: oklch(0.29 0.015 55);
-  --line-strong: oklch(0.43 0.02 58);
-  --accent: oklch(0.71 0.19 39);
-  --accent-strong: oklch(0.77 0.19 43);
-  --accent-text: oklch(0.8 0.14 44);
-  --accent-ink: oklch(0.16 0.015 50);
-  --stage-bg: oklch(0.112 0.01 52);
-  --stage-ink: oklch(0.945 0.013 80);
-  --stage-muted: oklch(0.66 0.018 72);
-  --stage-line: oklch(0.375 0.018 56);
-  --success: oklch(0.7 0.14 150);
-  --warning: oklch(0.78 0.14 70);
-  --danger: oklch(0.68 0.18 28);
+  --paper: oklch(0.17 0.012 135);
+  --paper-raised: oklch(0.205 0.014 135);
+  --ink: oklch(0.93 0.016 120);
+  --ink-soft: oklch(0.8 0.018 125);
+  --muted: oklch(0.67 0.018 128);
+  --line: oklch(0.3 0.015 135);
+  --line-strong: oklch(0.44 0.02 132);
+  --accent: oklch(0.84 0.2 128);
+  --accent-strong: oklch(0.8 0.21 130);
+  --accent-text: oklch(0.86 0.17 128);
+  --accent-ink: oklch(0.15 0.03 130);
+  --complement: oklch(0.58 0.15 320);
+  --analog-cool: oklch(0.4 0.1 185);
+  --analog-warm: oklch(0.48 0.12 80);
+  --stage-bg: oklch(0.12 0.01 140);
+  --stage-ink: oklch(0.945 0.013 120);
+  --stage-muted: oklch(0.66 0.018 128);
+  --stage-line: oklch(0.38 0.018 135);
+  --success: oklch(0.7 0.14 165);
+  --warning: oklch(0.78 0.14 80);
+  --danger: oklch(0.58 0.2 14);
 
-  --lg-fill: oklch(0.58 0.22 33);
+  --lg-fill: var(--accent-strong);
   --lg-on: var(--accent);
-  --lg-off: oklch(0.38 0.018 56);
-  --lg-destructive: oklch(0.6 0.2 27);
+  --lg-off: oklch(0.38 0.018 135);
+  --lg-destructive: var(--danger);
   --lg-foreground: var(--ink);
   --lg-glass: color-mix(in oklch, var(--paper-raised) 54%, transparent);
   color-scheme: dark;
@@ -118,8 +125,13 @@ button, a, input, textarea, [tabindex] { -webkit-tap-highlight-color: transparen
 ::selection { background: var(--accent); color: var(--accent-ink); }
 
 :where(button, a, input, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 3px;
+}
+
+/* Lime fills get dark green text; destructive fills keep white. */
+.lg-button[data-variant="filled"]:not([data-destructive]) {
+  color: var(--accent-ink);
 }
 
 /* The page's backdrop. Glisse reads this marked element so the glass has
@@ -131,10 +143,10 @@ button, a, input, textarea, [tabindex] { -webkit-tap-highlight-color: transparen
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(58% 52% at 12% 4%, color-mix(in oklch, var(--accent) 30%, transparent), transparent 72%),
-    radial-gradient(48% 44% at 88% 12%, oklch(0.78 0.09 68 / 0.48), transparent 74%),
-    radial-gradient(52% 42% at 58% 98%, oklch(0.68 0.08 152 / 0.26), transparent 78%),
-    radial-gradient(42% 38% at 72% 54%, oklch(0.7 0.09 26 / 0.2), transparent 76%),
+    radial-gradient(58% 52% at 12% 4%, color-mix(in oklch, var(--accent) 26%, transparent), transparent 72%),
+    radial-gradient(48% 44% at 88% 12%, color-mix(in oklch, var(--complement) 38%, transparent), transparent 74%),
+    radial-gradient(52% 42% at 58% 98%, color-mix(in oklch, var(--analog-cool) 24%, transparent), transparent 78%),
+    radial-gradient(42% 38% at 72% 54%, color-mix(in oklch, var(--analog-warm) 18%, transparent), transparent 76%),
     var(--paper);
 }
 
@@ -149,10 +161,10 @@ button, a, input, textarea, [tabindex] { -webkit-tap-highlight-color: transparen
 
 :root[data-theme="dark"] .app-backdrop {
   background:
-    radial-gradient(58% 52% at 12% 4%, color-mix(in oklch, var(--accent) 24%, transparent), transparent 72%),
-    radial-gradient(48% 44% at 88% 12%, oklch(0.48 0.12 64 / 0.32), transparent 74%),
-    radial-gradient(52% 42% at 58% 98%, oklch(0.38 0.09 154 / 0.24), transparent 78%),
-    radial-gradient(42% 38% at 72% 54%, oklch(0.44 0.13 28 / 0.2), transparent 76%),
+    radial-gradient(58% 52% at 12% 4%, color-mix(in oklch, var(--accent) 18%, transparent), transparent 72%),
+    radial-gradient(48% 44% at 88% 12%, color-mix(in oklch, var(--complement) 30%, transparent), transparent 74%),
+    radial-gradient(52% 42% at 58% 98%, color-mix(in oklch, var(--analog-cool) 24%, transparent), transparent 78%),
+    radial-gradient(42% 38% at 72% 54%, color-mix(in oklch, var(--analog-warm) 18%, transparent), transparent 76%),
     var(--paper);
 }
 

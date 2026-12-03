@@ -56,7 +56,8 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="/Applications/Google Chrome.app/Contents/Ma
 
 ## Design system
 
-- Warm paper / ink palette with a single vermillion signal accent, expressed through Glisse's Liquid Glass.
+- Green-tinted paper / ink palette with a lime-green primary accent, a rose-magenta complement, and teal/amber analogues, expressed through Glisse's Liquid Glass.
+- Lime filled buttons use dark green text for contrast; destructive actions stay rose with white text.
 - Instrument Serif for display, Archivo for UI, Newsreader and Spline Sans Mono for reading options.
 - Use Glisse components (`Button`, `Switch`, `Slider`, `SegmentedControl`, `Toolbar`, `Glass`, `Sheet`, `Progress`) for controls and surfaces. Do not hand-roll buttons, toggles, sliders, drawers, blur, or `backdrop-filter`.
 - Glass needs a backdrop: the studio renders `.app-backdrop` and the prompter renders `.prompter__backdrop`, both marked with `data-glisse-backdrop`.

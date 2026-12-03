@@ -39,7 +39,7 @@ function App() {
     document.documentElement.style.colorScheme = theme
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#1d1a16' : '#f6f0e5')
+      ?.setAttribute('content', theme === 'dark' ? '#131a10' : '#f2f5ec')
   }, [theme])
 
   useEffect(() => {

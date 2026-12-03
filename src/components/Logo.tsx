@@ -13,7 +13,7 @@ export function LogoMark({ className }: LogoMarkProps) {
     >
       <rect x="7" y="7" width="30" height="22" rx="3.25" stroke="currentColor" strokeWidth="2.2" />
       <path d="M22 29v9.5M16.5 38.5h11" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-      <rect x="17.35" y="9.1" width="9.3" height="12.4" rx="4.65" fill="var(--logo-accent, #f2502c)" />
+      <rect x="17.35" y="9.1" width="9.3" height="12.4" rx="4.65" fill="var(--logo-accent, #82d11a)" />
       <path d="M14.4 19.2v.7a7.6 7.6 0 0 0 15.2 0v-.7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   )
