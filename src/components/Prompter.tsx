@@ -22,6 +22,7 @@ import {
   Settings2,
   X,
 } from 'lucide-react'
+import { Button, Glass, Progress, ScrollArea, Toolbar } from 'glisse'
 import { LogoMark, Wordmark } from './Logo'
 import { SettingsPanel } from './SettingsPanel'
 import { alignSpokenToScript, findSegmentIndexForWord } from '../lib/align'
@@ -562,32 +563,35 @@ export function Prompter({
 
   return (
     <div className="prompter" style={promptStyle}>
-      <header className="prompter__top" inert={settingsOpen}>
-        <div className="prompter__brand">
-          <span className="brand__mark"><LogoMark /></span>
-          <Wordmark />
-        </div>
-        <span className="prompter__take">Take <strong>01</strong></span>
-        <span className="prompter__top-state" data-live={isPlaying && !speech.error}>
-          <span className="status-dot" aria-hidden="true" />
-          {statusLabel}
-        </span>
-        <time className="prompter__timer" aria-label="Elapsed time">{formatDuration(elapsed)}</time>
-        <div className="prompter__actions">
-          <button type="button" className="prompter__icon-btn prompter__icon-btn--restart" onClick={restart} aria-label="Restart script" title="Restart (R)">
-            <RotateCcw size={15} strokeWidth={1.7} />
-          </button>
-          <button type="button" className="prompter__icon-btn" onClick={() => setSettingsOpen(true)} aria-label="Open controls" title="Controls">
-            <Settings2 size={15} strokeWidth={1.7} />
-          </button>
-          <button type="button" className="prompter__icon-btn" onClick={toggleFullscreen} aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'} title="Full screen (F)">
-            {isFullscreen ? <Minimize2 size={15} strokeWidth={1.7} /> : <Maximize2 size={15} strokeWidth={1.7} />}
-          </button>
-          <button type="button" className="prompter__icon-btn prompter__icon-btn--exit" onClick={handleExit} aria-label="Exit prompter" title="Exit (Esc)">
-            <X size={16} strokeWidth={1.7} />
-          </button>
-        </div>
-      </header>
+      <div className="prompter__backdrop" data-glisse-backdrop="" aria-hidden="true" />
+      <Toolbar
+        aria-label="Prompter controls"
+        className="prompter__top"
+        inert={settingsOpen}
+        items={[
+          <div className="prompter__brand" key="brand">
+            <span className="brand__mark"><LogoMark /></span>
+            <Wordmark />
+          </div>,
+          <span className="prompter__take" key="take">Take <strong>01</strong></span>,
+          'spacer',
+          <span className="prompter__top-state" data-live={isPlaying && !speech.error} key="state">
+            <span className="status-dot" aria-hidden="true" />
+            {statusLabel}
+          </span>,
+          <time className="prompter__timer" aria-label="Elapsed time" key="timer">{formatDuration(elapsed)}</time>,
+          [
+            { label: 'Restart script', icon: <RotateCcw />, onSelect: restart },
+            { label: 'Open controls', icon: <Settings2 />, onSelect: () => setSettingsOpen(true) },
+            {
+              label: isFullscreen ? 'Exit full screen' : 'Enter full screen',
+              icon: isFullscreen ? <Minimize2 /> : <Maximize2 />,
+              onSelect: toggleFullscreen,
+            },
+            { label: 'Exit prompter', icon: <X />, onSelect: handleExit },
+          ],
+        ]}
+      />
 
       <main className="prompter__main" inert={settingsOpen}>
         {script.isEmpty ? (
@@ -598,7 +602,14 @@ export function Prompter({
             </div>
           </div>
         ) : (
-          <div className="prompter__scroller" ref={scrollerRef} tabIndex={0} aria-label="Prompter script">
+          <ScrollArea
+            className="prompter__scroller"
+            ref={scrollerRef}
+            tabIndex={0}
+            aria-label="Prompter script"
+            bar={72}
+            foot={100}
+          >
             <div
               className="prompter__content"
               data-mirror={settings.mirror}
@@ -625,7 +636,7 @@ export function Prompter({
                 </div>
               ))}
             </div>
-          </div>
+          </ScrollArea>
         )}
 
         {settings.showGuide ? (
@@ -635,7 +646,7 @@ export function Prompter({
         ) : null}
 
         {speech.error && mode === 'voice' ? (
-          <div className="prompter__alert" role="status">
+          <Glass className="prompter__alert" style={{ borderRadius: 20 }} role="status">
             <Info size={15} aria-hidden="true" />
             <span>
               {speech.error.message}
@@ -647,33 +658,26 @@ export function Prompter({
                   Downloading on-device speech… {formatDuration(installElapsed)}
                 </span>
               ) : canOfferOnDevice ? (
-                <button
-                  type="button"
-                  className="prompter__alert-btn prompter__alert-btn--primary"
-                  onClick={() => void handleInstallOnDevice()}
-                >
+                <Button size="sm" variant="filled" onClick={() => void handleInstallOnDevice()}>
                   {speech.onDeviceState === 'error' ? 'Retry install' : 'Install on-device'}
-                </button>
+                </Button>
               ) : null}
-              <button
-                type="button"
-                className="prompter__alert-btn"
-                onClick={() => { setIsPlaying(true); startSpeech() }}
-              >
+              <Button size="sm" onClick={() => { setIsPlaying(true); startSpeech() }}>
                 {speech.onDeviceState === 'available' ? 'Retry on-device' : 'Retry'}
-              </button>
-              <button type="button" className="prompter__alert-btn" onClick={() => switchMode('auto')}>Auto pace</button>
+              </Button>
+              <Button size="sm" onClick={() => switchMode('auto')}>Auto pace</Button>
             </div>
-          </div>
+          </Glass>
         ) : null}
       </main>
 
-      <footer className="prompter__footer" inert={settingsOpen}>
-        <span className="prompter__progress" aria-hidden="true" />
+      <Glass className="prompter__footer" style={{ borderRadius: 24 }} inert={settingsOpen}>
+        <Progress className="prompter__progress" aria-label="Reading progress" value={progress} max={100} />
         <div className="prompter__foot-left">
-          <button
-            type="button"
+          <Button
             className="prompter__mic"
+            size="lg"
+            icon={<Mic />}
             data-listening={isListening}
             onClick={handleMicClick}
             disabled={!speechSupported}
@@ -687,24 +691,22 @@ export function Prompter({
                     ? 'Pause voice follow'
                     : 'Start voice follow'
             }
-          >
-            <Mic size={16} strokeWidth={1.7} />
-          </button>
+          />
           <div className="prompter__mic-copy">
             <div className="prompter__mic-label">
               {mode === 'voice' ? 'Voice follow' : mode === 'auto' ? 'Auto pace' : 'Manual'}
               <span className="label">{footerStatusLabel}</span>
               {speech.engine ? (
-                <button
-                  type="button"
+                <Button
                   className="prompter__engine"
+                  size="sm"
                   data-downloadable={speech.engine === 'cloud' && canInstallOnDevice}
                   onClick={() => setSettingsOpen(true)}
                   title="Speech engine settings"
                   aria-label="Open speech engine settings"
                 >
                   {speech.engine === 'on-device' ? 'local' : 'cloud'}
-                </button>
+                </Button>
               ) : null}
             </div>
             <div className="prompter__heard">
@@ -724,27 +726,29 @@ export function Prompter({
         </div>
 
         <div className="prompter__transport">
-          <button type="button" className="transport-btn" onClick={() => goToSegment(-1)} aria-label="Previous line">
-            <ChevronLeft size={17} strokeWidth={1.7} />
-          </button>
-          <button
-            type="button"
+          <Button
+            className="transport-btn"
+            size="md"
+            icon={<ChevronLeft />}
+            onClick={() => goToSegment(-1)}
+            aria-label="Previous line"
+          />
+          <Button
             className="transport-btn transport-btn--play"
+            variant="filled"
+            size="lg"
+            icon={mode === 'manual' ? <ArrowUpDown /> : isPlaying ? <Pause /> : <Play />}
             onClick={togglePlay}
             disabled={mode === 'manual'}
             aria-label={mode === 'manual' ? 'Manual mode — use the arrow keys' : isPlaying ? 'Pause' : 'Play'}
-          >
-            {mode === 'manual' ? (
-              <ArrowUpDown size={17} strokeWidth={1.8} />
-            ) : isPlaying ? (
-              <Pause size={17} strokeWidth={1.8} />
-            ) : (
-              <Play size={17} strokeWidth={1.8} />
-            )}
-          </button>
-          <button type="button" className="transport-btn" onClick={() => goToSegment(1)} aria-label="Next line">
-            <ChevronRight size={17} strokeWidth={1.7} />
-          </button>
+          />
+          <Button
+            className="transport-btn"
+            size="md"
+            icon={<ChevronRight />}
+            onClick={() => goToSegment(1)}
+            aria-label="Next line"
+          />
         </div>
 
         <div className="prompter__foot-right">
@@ -753,12 +757,16 @@ export function Prompter({
             <br />
             {Math.round(progress)}% read
           </span>
-          <button type="button" className="prompter__settings-button" onClick={() => setSettingsOpen(true)}>
-            <Settings2 size={13} strokeWidth={1.7} />
+          <Button
+            className="prompter__settings-button"
+            size="sm"
+            icon={<Settings2 />}
+            onClick={() => setSettingsOpen(true)}
+          >
             Controls
-          </button>
+          </Button>
         </div>
-      </footer>
+      </Glass>
 
       <SettingsPanel
         open={settingsOpen}

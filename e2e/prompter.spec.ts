@@ -20,7 +20,7 @@ const FAKE_SPEECH = () => {
     processLocally = false
     onstart: ((event: Event) => void) | null = null
     onend: ((event: Event) => void) | null = null
-    onerror: ((event: Event) => void) | null = null
+    onerror: ((event: { error: string; message?: string }) => void) | null = null
     onresult: ((event: unknown) => void) | null = null
     onaudiostart: ((event: Event) => void) | null = null
     onaudioend: ((event: Event) => void) | null = null
@@ -40,6 +40,7 @@ const FAKE_SPEECH = () => {
   const speechWindow = window as Window & {
     SpeechRecognition?: typeof FakeRecognition
     webkitSpeechRecognition?: typeof FakeRecognition
+    __speech?: FakeRecognition
     __emitSpeech?: (text: string) => void
     __emitSpeechError?: (code: string) => void
   }
@@ -118,7 +119,7 @@ test('launches the prompter, follows a mock transcript, and pauses', async ({ pa
   })
 
   await expect(page.locator('.prompter__word.is-current')).toHaveText('instrument')
-  const scrollTop = await page.locator('.prompter__scroller').evaluate((element) => element.scrollTop)
+  const scrollTop = await page.locator('.prompter__scroller .lg-scroll-view').evaluate((element) => element.scrollTop)
   expect(scrollTop).toBeGreaterThan(0)
 
   await page.getByRole('button', { name: 'Pause', exact: true }).click()
@@ -139,11 +140,14 @@ test('changes typography from the live controls drawer', async ({ page }) => {
   await page.getByRole('switch', { name: 'Auto pace' }).click()
   await expect(page.locator('.prompter__top-state')).toContainText('Manual')
 
-  await page.getByRole('button', { name: 'Mono' }).click()
+  await page.getByRole('radio', { name: 'Mono' }).click()
   await expect(page.locator('.prompter__content')).toHaveCSS('font-family', /Spline Sans Mono/)
 
-  await page.getByRole('button', { name: 'Close controls' }).click()
-  await page.getByRole('button', { name: 'Exit prompter' }).click()
+  await page.getByRole('button', { name: 'Done', exact: true }).click()
+  await page
+    .getByRole('toolbar', { name: 'Prompter controls' })
+    .getByRole('button', { name: 'Exit prompter' })
+    .click()
   await expect(page.getByLabel('Script editor')).toBeVisible()
 })
 

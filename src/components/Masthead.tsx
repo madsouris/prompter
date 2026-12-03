@@ -1,4 +1,5 @@
 import { Code2 } from 'lucide-react'
+import { Toolbar } from 'glisse'
 import type { Theme } from '../types'
 import { LogoMark, Wordmark } from './Logo'
 import { ThemeSwitch } from './ThemeSwitch'
@@ -11,29 +12,33 @@ interface MastheadProps {
 
 export function Masthead({ theme, onThemeChange, speechSupported }: MastheadProps) {
   return (
-    <header className="masthead">
-      <div className="brand" aria-label="Prompter">
-        <span className="brand__mark"><LogoMark /></span>
-        <Wordmark />
-      </div>
-      <span className="masthead__tagline">A teleprompter that listens</span>
-      <div className="masthead__tools">
-        <span className={speechSupported ? 'engine-status' : 'engine-status engine-status--off'}>
+    <Toolbar
+      aria-label="Prompter"
+      className="masthead"
+      items={[
+        <div className="brand" key="brand" aria-label="Prompter">
+          <span className="brand__mark"><LogoMark /></span>
+          <Wordmark />
+        </div>,
+        <span className="masthead__tagline" key="tagline">A teleprompter that listens</span>,
+        'spacer',
+        <span
+          className={speechSupported ? 'engine-status' : 'engine-status engine-status--off'}
+          key="engine"
+        >
           <span className="engine-status__lamp" />
           {speechSupported ? 'Chrome voice engine ready' : 'Auto pace ready'}
-        </span>
-        <ThemeSwitch theme={theme} onChange={onThemeChange} />
-        <a
-          className="icon-button"
-          href="https://github.com/madsouris/prompter"
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Open Prompter on GitHub"
-          title="View source on GitHub"
-        >
-          <Code2 size={15} strokeWidth={1.7} />
-        </a>
-      </div>
-    </header>
+        </span>,
+        <ThemeSwitch key="theme" theme={theme} onChange={onThemeChange} />,
+        [
+          {
+            label: 'View source on GitHub',
+            icon: <Code2 />,
+            href: 'https://github.com/madsouris/prompter',
+            target: '_blank',
+          },
+        ],
+      ]}
+    />
   )
 }

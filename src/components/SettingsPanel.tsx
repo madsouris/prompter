@@ -1,5 +1,4 @@
-import { useEffect, useRef } from 'react'
-import { X } from 'lucide-react'
+import { Button, Sheet } from 'glisse'
 import { formatDuration } from '../lib/script'
 import type { OnDeviceSpeechState, SpeechEngine } from '../lib/speech'
 import type { PrompterSettings, Theme } from '../types'
@@ -80,43 +79,26 @@ export function SettingsPanel({
   installElapsed,
   onInstallOnDevice,
 }: SettingsPanelProps) {
-  const closeRef = useRef<HTMLButtonElement>(null)
-  const previousFocusRef = useRef<HTMLElement | null>(null)
   const canInstall =
     onDeviceState === 'downloadable' ||
     onDeviceState === 'downloading' ||
     onDeviceState === 'error'
 
-  useEffect(() => {
-    if (open) {
-      previousFocusRef.current = document.activeElement as HTMLElement | null
-      window.requestAnimationFrame(() => closeRef.current?.focus())
-    } else {
-      previousFocusRef.current?.focus()
-    }
-  }, [open])
-
   return (
-    <>
-      {open ? <div className="prompter__drawer-backdrop" onClick={onClose} aria-hidden="true" /> : null}
-      <aside
-        className="prompter__drawer"
-        data-open={open}
-        role="dialog"
-        aria-modal={open}
-        aria-label="Prompter controls"
-        aria-hidden={!open}
-      >
-        <div className="prompter__drawer-head">
-          <h2 className="prompter__drawer-title" id="prompter-settings-title">
-            Make it <em>yours.</em>
-          </h2>
-          <button ref={closeRef} type="button" className="prompter__drawer-close" onClick={onClose} aria-label="Close controls">
-            <X size={15} strokeWidth={1.7} />
-          </button>
-        </div>
-
-        <p className="prompter__drawer-section-label">Reading</p>
+    <Sheet
+      className="prompter-settings"
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose()
+      }}
+      title="Prompter controls"
+      closeButton
+      fullWidth
+      snapPoints={[0.78, 0.96]}
+      action={<Button size="sm" variant="filled" onClick={onClose}>Done</Button>}
+    >
+      <div className="settings-sheet">
+        <p className="settings-section-label">Reading</p>
         <TypefaceControl value={settings.fontFamily} onChange={(fontFamily) => onChange({ fontFamily })} />
 
         <div className="drawer-row">
@@ -174,7 +156,7 @@ export function SettingsPanel({
           <AlignControl value={settings.textAlign} onChange={(textAlign) => onChange({ textAlign })} />
         </div>
 
-        <p className="prompter__drawer-section-label">Pace</p>
+        <p className="settings-section-label">Pace</p>
         <div className="control-block">
           <div className="control-heading">
             <span>Scroll mode</span>
@@ -217,7 +199,7 @@ export function SettingsPanel({
           </p>
         </div>
 
-        <p className="prompter__drawer-section-label">Speech</p>
+        <p className="settings-section-label">Speech</p>
         <div className="speech-engine">
           <div className="speech-engine__head">
             <span className="speech-engine__title">On-device recognition</span>
@@ -225,23 +207,23 @@ export function SettingsPanel({
           </div>
           <p className="speech-engine__copy">{onDeviceCopy(onDeviceState, language, engine)}</p>
           {canInstall ? (
-            <button type="button" className="engine-action" onClick={onInstallOnDevice}>
+            <Button size="sm" onClick={onInstallOnDevice}>
               {onDeviceState === 'error' ? 'Try again' : 'Download language pack'}
-            </button>
+            </Button>
           ) : null}
           {onDeviceState === 'installing' ? (
-            <button type="button" className="engine-action" disabled>
+            <Button size="sm" loading>
               Downloading…{installElapsed > 0 ? ` ${formatDuration(installElapsed)}` : ''}
-            </button>
+            </Button>
           ) : null}
         </div>
 
         <div className="control-bottom">
-          <span className="control-heading" style={{ marginBottom: 0 }}>Surface</span>
+          <span className="control-heading control-heading--inline">Surface</span>
           <ThemeSwitch theme={theme} onChange={onThemeChange} />
         </div>
 
-        <p className="prompter__drawer-section-label">Keyboard</p>
+        <p className="settings-section-label">Keyboard</p>
         <div className="shortcut-list">
           <div className="shortcut"><span>Play / pause</span><span className="shortcut__keys"><kbd>Space</kbd></span></div>
           <div className="shortcut"><span>Previous / next line</span><span className="shortcut__keys"><kbd>↑</kbd><kbd>↓</kbd></span></div>
@@ -252,15 +234,14 @@ export function SettingsPanel({
         </div>
 
         <div className="drawer-actions">
-          <button type="button" className="drawer-button" onClick={onExit}>Exit prompter</button>
-          <button type="button" className="drawer-button drawer-button--primary" onClick={onClose}>Done</button>
+          <Button onClick={onExit}>Exit prompter</Button>
         </div>
 
-        <p className="prompter__drawer-footer">
+        <p className="settings-sheet__footer">
           Everything is stored in this browser. Voice follow prefers on-device speech when installed;
           otherwise Chrome’s cloud speech service may process audio.
         </p>
-      </aside>
-    </>
+      </div>
+    </Sheet>
   )
 }

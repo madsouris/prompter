@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Info } from 'lucide-react'
+import { Glass } from 'glisse'
 import { DEFAULT_SETTINGS, SAMPLE_SCRIPT } from './lib/constants'
 import { parseScript } from './lib/script'
 import { loadState, saveState as persistState, preferredTheme } from './lib/storage'
@@ -143,6 +144,7 @@ function App() {
 
   return (
     <>
+      <div className="app-backdrop" data-glisse-backdrop="" aria-hidden="true" />
       <Studio
         text={text}
         parsed={parsed}
@@ -165,10 +167,10 @@ function App() {
         onImportFile={(file) => void handleImportFile(file)}
       />
       {notice ? (
-        <div className="notice" role="status" aria-live="polite">
+        <Glass className="notice" style={{ borderRadius: 16 }} role="status" aria-live="polite">
           <Info size={14} aria-hidden="true" />
           <span>{notice}</span>
-        </div>
+        </Glass>
       ) : null}
     </>
   )

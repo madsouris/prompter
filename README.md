@@ -14,7 +14,7 @@ and moves the page as you speak. No account, no backend, no second screen.
 - **Sentence-aware line breaks.** `Intl.Segmenter` splits paragraphs into sentences; overlong sentences break at clauses before a hard word limit.
 - **A real typing surface.** Type, paste, drop a `.txt` file, import, export, clear with a confirmation step. Everything autosaves to `localStorage`.
 - **Type that fits the room.** Serif, sans, and mono faces; size from 32–128px; weight from 300–800; line height, line length, alignment, and an eye line.
-- **Light and dark stages.** Tuned separately, not inverted. The prompter uses the same palette as the studio.
+- **Liquid Glass controls.** Glisse surfaces, switches, sliders, segmented controls, toolbars, and the settings sheet sit over a marked, colourful backdrop. Light and dark stages are tuned separately, not inverted.
 - **Made for the live moment.** Full screen, screen wake lock, mirrored text for beam-splitter rigs, elapsed time, progress, and keyboard transport.
 - **Auto pace, or arrows only.** Auto pace is a visible toggle. Turn it off for a still script and use `↑` / `↓`; voice follow is only available while auto pace is on. When voice is off, auto pace scrolls at a settable WPM.
 
@@ -112,7 +112,7 @@ local recognition automatically and no longer depends on the cloud for that lang
 
 ## Stack
 
-React 19, TypeScript 7, Vite 8, Tailwind CSS 4, Vitest, Playwright. Fonts are bundled locally
+React 19, TypeScript 7, Vite 8, Tailwind CSS 4, Glisse (Liquid Glass), Vitest, Playwright. Fonts are bundled locally
 (Instrument Serif, Archivo, Newsreader, Spline Sans Mono) so the reading surface does not depend on a
 font CDN.
 

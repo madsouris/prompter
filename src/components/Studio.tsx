@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties, type DragEvent, type RefObject } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type DragEvent,
+  type RefObject,
+} from 'react'
 import {
   ArrowDown,
   ClipboardPaste,
@@ -11,6 +18,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react'
+import { Button, Glass, Progress, Switch, Toolbar } from 'glisse'
 import { FONT_LABELS, FONT_STACKS, SAMPLE_SCRIPT } from '../lib/constants'
 import { formatDuration, type ParsedScript } from '../lib/script'
 import type { PrompterSettings, Theme } from '../types'
@@ -109,23 +117,30 @@ export function Studio({
 function Hero({ onJump }: { onJump: () => void }) {
   return (
     <section className="hero hero--stacked" aria-labelledby="hero-title">
-      <div className="hero__kicker">
-        <span className="hero__tally" aria-hidden="true" />
-        <span className="label label--ink">A voice-following teleprompter</span>
-      </div>
-      <h1 id="hero-title">
-        Paste your script.
-        <br />
-        <em>Take the room.</em>
-      </h1>
-      <p className="hero__lede">
-        Type or paste below, choose voice follow or auto pace, then start reading.
-        Prompter keeps the line at eye level while you talk.
-      </p>
-      <button type="button" className="hero__jump" onClick={onJump}>
-        Jump to the script
-        <ArrowDown size={15} strokeWidth={1.7} aria-hidden="true" />
-      </button>
+      <Glass className="hero__plate" style={{ borderRadius: 36 }}>
+        <div className="hero__kicker">
+          <span className="hero__tally" aria-hidden="true" />
+          <span className="label label--ink">A voice-following teleprompter</span>
+        </div>
+        <h1 id="hero-title">
+          Paste your script.
+          <br />
+          <em>Take the room.</em>
+        </h1>
+        <p className="hero__lede">
+          Type or paste below, choose voice follow or auto pace, then start reading.
+          Prompter keeps the line at eye level while you talk.
+        </p>
+        <Button
+          className="hero__jump"
+          variant="filled"
+          size="lg"
+          icon={<ArrowDown strokeWidth={1.7} aria-hidden="true" />}
+          onClick={onJump}
+        >
+          Jump to the script
+        </Button>
+      </Glass>
     </section>
   )
 }
@@ -202,8 +217,9 @@ function EditorPanel({
         </span>
       </div>
 
-      <div
+      <Glass
         className="editor-shell"
+        style={{ borderRadius: 22 }}
         data-dragging={dragging}
         onDragOver={(event) => {
           event.preventDefault()
@@ -212,48 +228,30 @@ function EditorPanel({
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
       >
-        <div className="editor-toolbar" role="toolbar" aria-label="Script actions">
-          <button type="button" className="tool-button" onClick={onPaste} aria-label="Paste from clipboard">
-            <ClipboardPaste aria-hidden="true" />
-            <span className="tool-button__label">Paste</span>
-          </button>
-          <button type="button" className="tool-button" onClick={() => fileRef.current?.click()} aria-label="Open a text file">
-            <Upload aria-hidden="true" />
-            <span className="tool-button__label">Open</span>
-          </button>
-          <button type="button" className="tool-button" onClick={onExport} disabled={parsed.isEmpty} aria-label="Download script">
-            <Download aria-hidden="true" />
-            <span className="tool-button__label">Export</span>
-          </button>
-          <button type="button" className="tool-button" onClick={onLoadSample} aria-label="Load the demo script">
-            <FileText aria-hidden="true" />
-            <span className="tool-button__label">Sample</span>
-          </button>
-          <span className="tool-spacer" />
-          <button
-            type="button"
-            className="tool-button tool-button--danger"
-            data-confirm={confirmClear}
-            onClick={handleClear}
-            disabled={parsed.isEmpty}
-            aria-label={confirmClear ? 'Confirm clear script' : 'Clear script'}
-          >
-            <Trash2 aria-hidden="true" />
-            <span className="tool-button__label">{confirmClear ? 'Sure?' : 'Clear'}</span>
-          </button>
-          <input
-            ref={fileRef}
-            className="sr-only"
-            type="file"
-            accept=".txt,.md,.markdown,text/plain,text/markdown"
-            tabIndex={-1}
-            onChange={(event) => {
-              const file = event.target.files?.[0]
-              if (file) onImportFile(file)
-              event.target.value = ''
-            }}
-          />
-        </div>
+        <Toolbar
+          aria-label="Script actions"
+          className="editor-toolbar"
+          items={[
+            [
+              { label: 'Paste from clipboard', icon: <ClipboardPaste />, onSelect: onPaste },
+              { label: 'Open a text file', icon: <Upload />, onSelect: () => fileRef.current?.click() },
+              { label: 'Download script', icon: <Download />, onSelect: onExport, disabled: parsed.isEmpty },
+              { label: 'Load the demo script', icon: <FileText />, onSelect: onLoadSample },
+            ],
+            'spacer',
+            <Button
+              key="clear"
+              size="sm"
+              destructive
+              onClick={handleClear}
+              disabled={parsed.isEmpty}
+              aria-label={confirmClear ? 'Confirm clear script' : 'Clear script'}
+            >
+              <Trash2 strokeWidth={1.8} aria-hidden="true" />
+              {confirmClear ? 'Sure?' : 'Clear'}
+            </Button>,
+          ]}
+        />
 
         <textarea
           ref={editorRef}
@@ -274,19 +272,32 @@ function EditorPanel({
             {saveLabel}
           </span>
         </div>
-      </div>
+      </Glass>
 
       <div className="editor-hint">
         <Info size={12} aria-hidden="true" />
         <span>
           Paste or drop a <code>.txt</code> file. {!parsed.isEmpty ? 'Press Start prompter when you are ready.' : 'Need a starting point?'}{' '}
           {parsed.isEmpty ? (
-            <button type="button" className="text-link" onClick={onLoadSample}>Load the sample script</button>
+            <Button size="sm" onClick={onLoadSample}>Load the sample script</Button>
           ) : (
             <span>Everything is stored on this device.</span>
           )}
         </span>
       </div>
+
+      <input
+        ref={fileRef}
+        className="sr-only"
+        type="file"
+        accept=".txt,.md,.markdown,text/plain,text/markdown"
+        tabIndex={-1}
+        onChange={(event) => {
+          const file = event.target.files?.[0]
+          if (file) onImportFile(file)
+          event.target.value = ''
+        }}
+      />
     </section>
   )
 }
@@ -333,7 +344,7 @@ function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onSta
         </span>
       </div>
 
-      <div className="stage-frame">
+      <Glass className="stage-frame" style={{ borderRadius: 24 }}>
         <div className="stage-chrome">
           <span className="tally"><span className="tally__lamp" aria-hidden="true" />Ready</span>
           <span className="stage-chrome__take">Take 01</span>
@@ -357,8 +368,12 @@ function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onSta
           <span>{parsed.wordCount.toLocaleString()} words</span>
           <span className="stage-frame__mode">{paceLabel}</span>
         </div>
-        <span className="stage-progress" aria-hidden="true" />
-      </div>
+        <Progress
+          className="stage-progress"
+          aria-label="Preview progress"
+          value={parsed.isEmpty ? 0 : 0.14}
+        />
+      </Glass>
 
       <div className="stage-controls">
         <div className="control-block">
@@ -367,15 +382,7 @@ function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onSta
             <output>{paceLabel}</output>
           </div>
           <div className="assist-grid">
-            <button
-              type="button"
-              className="assist-toggle"
-              data-on={autoPaceOn}
-              role="switch"
-              aria-checked={autoPaceOn}
-              aria-label="Enable auto pace"
-              onClick={() => onSettingsChange({ autoPace: !autoPaceOn })}
-            >
+            <label className="assist-toggle" data-on={autoPaceOn}>
               <span className="assist-toggle__icon"><Gauge size={14} aria-hidden="true" /></span>
               <span className="assist-toggle__body">
                 <span className="assist-toggle__title">Auto pace</span>
@@ -383,20 +390,14 @@ function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onSta
                   {autoPaceOn ? `${settings.autoScrollWpm} wpm · auto scroll` : 'Off · arrows only'}
                 </span>
               </span>
-              <span className="switch" aria-hidden="true"><span className="switch__thumb" /></span>
-            </button>
+              <Switch
+                aria-label="Enable auto pace"
+                checked={autoPaceOn}
+                onCheckedChange={(autoPace) => onSettingsChange({ autoPace })}
+              />
+            </label>
 
-            <button
-              type="button"
-              className="assist-toggle"
-              data-on={voiceOn}
-              role="switch"
-              aria-checked={voiceOn}
-              aria-label="Enable voice follow"
-              disabled={!autoPaceOn || !speechSupported}
-              title={!autoPaceOn ? 'Turn on auto pace to use voice follow' : undefined}
-              onClick={() => onSettingsChange({ voiceFollow: !settings.voiceFollow })}
-            >
+            <label className="assist-toggle" data-on={voiceOn}>
               <span className="assist-toggle__icon"><Mic size={14} aria-hidden="true" /></span>
               <span className="assist-toggle__body">
                 <span className="assist-toggle__title">Voice follow</span>
@@ -410,8 +411,13 @@ function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onSta
                         : 'Timed fallback'}
                 </span>
               </span>
-              <span className="switch" aria-hidden="true"><span className="switch__thumb" /></span>
-            </button>
+              <Switch
+                aria-label="Enable voice follow"
+                checked={voiceOn}
+                disabled={!autoPaceOn || !speechSupported}
+                onCheckedChange={(voiceFollow) => onSettingsChange({ voiceFollow })}
+              />
+            </label>
           </div>
 
           {autoPaceOn ? (
@@ -484,19 +490,20 @@ function StagePanel({ parsed, settings, speechSupported, onSettingsChange, onSta
         </div>
 
         <div className="launch-footer">
-          <button
-            type="button"
-            className="launch-button launch-button--full"
+          <Button
+            className="launch-button"
+            variant="filled"
+            size="lg"
             onClick={onStart}
             disabled={parsed.isEmpty}
             aria-label="Start prompter in full screen"
+            icon={<Maximize2 strokeWidth={1.7} aria-hidden="true" />}
           >
             <span className="launch-button__text">
               <span className="launch-button__title">Start prompter</span>
               <span className="launch-button__meta">{launchMeta}</span>
             </span>
-            <span className="launch-button__icon"><Maximize2 size={14} strokeWidth={1.7} aria-hidden="true" /></span>
-          </button>
+          </Button>
           <p className="launch-note">
             <Info size={11} aria-hidden="true" />
             {!autoPaceOn

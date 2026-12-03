@@ -17,7 +17,11 @@ pnpm test        # parser + voice alignment
 pnpm e2e         # Playwright; requires a Chromium install
 ```
 
-For E2E locally, use the installed Playwright Chromium. In CI or a fresh machine, run `pnpm exec playwright install chromium` first.
+For E2E locally, use the installed Playwright Chromium. In CI or a fresh machine, run `pnpm exec playwright install chromium` first. If the installed Playwright build is out of date, macOS can use the local Chrome binary:
+
+```bash
+PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" pnpm e2e
+```
 
 ## Hard constraints
 
@@ -40,18 +44,22 @@ For E2E locally, use the installed Playwright Chromium. In CI or a fresh machine
 - `src/App.tsx` — persisted studio state, theme, import/export, launch/exit flow.
 - `src/components/Studio.tsx` — hero, editor, stage preview, typography and pace controls.
 - `src/components/Prompter.tsx` — full-screen scroller, mode state, transport, teleprompter UI.
-- `src/components/SettingsPanel.tsx` — live controls drawer.
+- `src/components/SettingsPanel.tsx` — live controls sheet built from Glisse's `Sheet`.
+- `src/components/ui.tsx` — shared Glisse sliders, switches, and segmented controls.
 - `src/lib/script.ts` — sentence parsing and long-line splitting.
 - `src/lib/align.ts` — fuzzy voice-to-script alignment.
 - `src/hooks/useSpeechRecognition.ts` — microphone lifecycle, on-device install, speech status.
-- `src/styles/` — hand-crafted component CSS; `src/index.css` holds tokens and page shell.
+- `src/styles/` — layout CSS around the glass; `src/index.css` holds tokens, the backdrop, and page shell.
 
 ## Design system
 
-- Warm paper / ink palette with a single vermillion signal accent. No pure black or white.
+- Warm paper / ink palette with a single vermillion signal accent, expressed through Glisse's Liquid Glass.
 - Instrument Serif for display, Archivo for UI, Newsreader and Spline Sans Mono for reading options.
-- Sharp 1px rules, tiny uppercase labels, asymmetric editorial spacing. Avoid rounded card grids, glassmorphism, and generic gradients.
-- Respect `prefers-reduced-motion`; use the existing `--ease-out` tokens.
+- Use Glisse components (`Button`, `Switch`, `Slider`, `SegmentedControl`, `Toolbar`, `Glass`, `Sheet`, `Progress`) for controls and surfaces. Do not hand-roll buttons, toggles, sliders, drawers, blur, or `backdrop-filter`.
+- Glass needs a backdrop: the studio renders `.app-backdrop` and the prompter renders `.prompter__backdrop`, both marked with `data-glisse-backdrop`.
+- Theme glass with the `--lg-*` custom properties in `src/index.css`. Light/dark follows `data-theme` on `<html>`; do not add `dark:` overrides.
+- Keep the editorial typography, tiny uppercase labels, and asymmetric spacing. Rounded glass is intentional and replaces the old sharp-rule surfaces.
+- Respect `prefers-reduced-motion`; use the existing `--ease-out` tokens for layout motion and let Glisse handle its own accessibility preferences.
 - Keep the main call to action at the end of the stage panel and full width.
 
 ## Testing expectations
