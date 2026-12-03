@@ -5,6 +5,8 @@ import { DEFAULT_SETTINGS, SAMPLE_SCRIPT } from './lib/constants'
 import { parseScript } from './lib/script'
 import { loadState, saveState as persistState, preferredTheme } from './lib/storage'
 import { speechIsSupported } from './lib/speech'
+import { useHashRoute } from './hooks/useHashRoute'
+import { Privacy } from './components/Privacy'
 import { Prompter } from './components/Prompter'
 import { Studio, type SaveState } from './components/Studio'
 import type { PrompterSettings, Theme } from './types'
@@ -17,6 +19,7 @@ function App() {
   const [settings, setSettings] = useState<PrompterSettings>(() => initial.state?.settings ?? DEFAULT_SETTINGS)
   const [theme, setTheme] = useState<Theme>(() => initial.state?.theme ?? preferredTheme())
   const [view, setView] = useState<View>('studio')
+  const route = useHashRoute()
   const [saveStatus, setSaveStatus] = useState<SaveState>('saved')
   const [notice, setNotice] = useState<string | null>(null)
   const editorRef = useRef<HTMLTextAreaElement>(null)
@@ -52,6 +55,12 @@ function App() {
     const timer = window.setTimeout(() => setNotice(null), 4200)
     return () => window.clearTimeout(timer)
   }, [notice])
+
+  useEffect(() => {
+    if (route === '#privacy' && document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined)
+    }
+  }, [route])
 
   const updateSettings = (patch: Partial<PrompterSettings>) => {
     setSettings((current) => ({ ...current, ...patch }))
@@ -126,6 +135,19 @@ function App() {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
     setView('studio')
     window.setTimeout(() => editorRef.current?.focus(), 80)
+  }
+
+  if (route === '#privacy') {
+    return (
+      <>
+        <div className="app-backdrop" data-glisse-backdrop="" aria-hidden="true" />
+        <Privacy
+          theme={theme}
+          onThemeChange={setTheme}
+          onBack={() => { window.location.hash = '' }}
+        />
+      </>
+    )
   }
 
   if (view === 'prompter') {

@@ -90,6 +90,38 @@ test('jumps from the hero to the focused editor', async ({ page }) => {
   await expect(page.getByLabel('Script editor')).toBeFocused()
 })
 
+test('names the browser in the hero and keeps the header tools consistent', async ({ page }) => {
+  await prepare(page)
+  await expect(page.locator('.hero__kicker')).toContainText('Chrome detected')
+  await expect(page.locator('.hero__kicker')).toContainText('voice follow is ready')
+  await expect(page.locator('.hero__tally')).toHaveAttribute('data-state', 'supported')
+  await expect(page.getByText('Chrome voice engine ready')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Open Prompter on GitHub' })).toBeVisible()
+  await expect(page.locator('.launch-button__title')).toHaveCSS('font-family', /Archivo/)
+  await expect(page.locator('.launch-button')).toHaveCSS('height', '64px')
+})
+
+test('stretches the script panel to the height of the stage panel', async ({ page }) => {
+  await prepare(page)
+  const script = await page.locator('#script').boundingBox()
+  const stage = await page.locator('.panel').nth(1).boundingBox()
+  expect(script).not.toBeNull()
+  expect(stage).not.toBeNull()
+  expect(Math.abs((script?.height ?? 0) - (stage?.height ?? 0))).toBeLessThan(2)
+})
+
+test('opens the privacy page from the footer and returns', async ({ page }) => {
+  await prepare(page)
+  await page.getByRole('link', { name: 'Privacy' }).click()
+  await expect(page.getByRole('heading', { name: /Your script stays here/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'We collect nothing' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Chrome processes the voice' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /View source on GitHub/ })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Back to Prompter' }).click()
+  await expect(page.getByLabel('Script editor')).toBeVisible()
+})
+
 test('manual mode uses arrow keys only', async ({ page }) => {
   await prepare(page)
   await page.getByRole('switch', { name: 'Enable auto pace' }).click()

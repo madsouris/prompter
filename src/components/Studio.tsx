@@ -19,6 +19,7 @@ import {
   Upload,
 } from 'lucide-react'
 import { Button, Glass, Progress, Switch, Toolbar } from 'glisse'
+import { browserSupportMessage, detectCurrentBrowser } from '../lib/browser'
 import { FONT_LABELS, FONT_STACKS, SAMPLE_SCRIPT } from '../lib/constants'
 import { formatDuration, type ParsedScript } from '../lib/script'
 import type { PrompterSettings, Theme } from '../types'
@@ -74,8 +75,8 @@ export function Studio({
 
   return (
     <div className="app-shell">
-      <Masthead theme={theme} onThemeChange={onThemeChange} speechSupported={speechSupported} />
-      <Hero onJump={jumpToScript} />
+      <Masthead theme={theme} onThemeChange={onThemeChange} />
+      <Hero onJump={jumpToScript} speechSupported={speechSupported} />
       <main className="studio-grid">
         <EditorPanel
           text={text}
@@ -99,12 +100,9 @@ export function Studio({
       </main>
       <footer className="site-foot">
         <div className="site-foot__group">
-          <span>Built for Chrome &amp; Chromium</span>
-          <span>Scripts stay in this browser</span>
-          <span>No accounts. No uploads.</span>
+          <a href="#privacy">Privacy</a>
         </div>
         <div className="site-foot__group">
-          <span>Space to pause · Esc to exit in prompter</span>
           <a href="https://github.com/madsouris/prompter" target="_blank" rel="noreferrer">
             Source <span aria-hidden="true">↗</span>
           </a>
@@ -114,13 +112,19 @@ export function Studio({
   )
 }
 
-function Hero({ onJump }: { onJump: () => void }) {
+function Hero({ onJump, speechSupported }: { onJump: () => void; speechSupported: boolean }) {
+  const support = browserSupportMessage(detectCurrentBrowser(), speechSupported)
+
   return (
     <section className="hero hero--stacked" aria-labelledby="hero-title">
       <Glass className="hero__plate" style={{ borderRadius: 36 }}>
         <div className="hero__kicker">
-          <span className="hero__tally" aria-hidden="true" />
-          <span className="label label--ink">A voice-following teleprompter</span>
+          <span
+            className="hero__tally"
+            data-state={support.supported ? 'supported' : 'unsupported'}
+            aria-hidden="true"
+          />
+          <span className="label label--ink">{support.message}</span>
         </div>
         <h1 id="hero-title">
           Paste your script.

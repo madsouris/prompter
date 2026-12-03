@@ -45,7 +45,10 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="/Applications/Google Chrome.app/Contents/Ma
 - `src/components/Studio.tsx` — hero, editor, stage preview, typography and pace controls.
 - `src/components/Prompter.tsx` — full-screen scroller, mode state, transport, teleprompter UI.
 - `src/components/SettingsPanel.tsx` — live controls sheet built from Glisse's `Sheet`.
+- `src/components/Privacy.tsx` — hash-routed privacy page at `#privacy`.
 - `src/components/ui.tsx` — shared Glisse sliders, switches, and segmented controls.
+- `src/hooks/useHashRoute.ts` — `#privacy` route state.
+- `src/lib/browser.ts` — Chrome/Chromium detection for the hero support badge.
 - `src/lib/script.ts` — sentence parsing and long-line splitting.
 - `src/lib/align.ts` — fuzzy voice-to-script alignment.
 - `src/hooks/useSpeechRecognition.ts` — microphone lifecycle, on-device install, speech status.
@@ -60,7 +63,8 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="/Applications/Google Chrome.app/Contents/Ma
 - Theme glass with the `--lg-*` custom properties in `src/index.css`. Light/dark follows `data-theme` on `<html>`; do not add `dark:` overrides.
 - Keep the editorial typography, tiny uppercase labels, and asymmetric spacing. Rounded glass is intentional and replaces the old sharp-rule surfaces.
 - Respect `prefers-reduced-motion`; use the existing `--ease-out` tokens for layout motion and let Glisse handle its own accessibility preferences.
-- Keep the main call to action at the end of the stage panel and full width.
+- Keep the main call to action at the end of the stage panel, full width, and in the UI face rather than the display face.
+- Keep the two studio panels stretched to the same height on the two-column layout.
 
 ## Testing expectations
 

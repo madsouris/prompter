@@ -11,14 +11,14 @@ export function ThemeSwitch({ theme, onChange }: ThemeSwitchProps) {
   return (
     <div className="theme-switch" role="group" aria-label="Color theme">
       <Button
-        size="sm"
+        size="lg"
         variant={theme === 'light' ? 'filled' : 'glass'}
         icon={<Sun strokeWidth={1.7} />}
         aria-label="Light theme"
         onClick={() => onChange('light')}
       />
       <Button
-        size="sm"
+        size="lg"
         variant={theme === 'dark' ? 'filled' : 'glass'}
         icon={<Moon strokeWidth={1.7} />}
         aria-label="Dark theme"
